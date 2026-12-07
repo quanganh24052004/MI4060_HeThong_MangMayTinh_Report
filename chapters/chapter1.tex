@@ -2,137 +2,575 @@
 %!TEX program = xelatex
 %!TEX encoding = UTF-8 Unicode
 
-\chapter{Cơ sở lý thuyết}
+\chapter{Cơ sở lý thuyết về hệ thống mạng camera giám sát gia đình}
 \label{chap:co-so-ly-thuyet}
 
-\section{Tổng quan về hệ sinh thái IoT gia đình và hạ tầng mạng}
-\label{sec:tong-quan-iot-va-ha-tang}
+\section{Tổng quan về hệ thống camera giám sát gia đình và hạ tầng mạng}
+\label{sec:tong-quan-camera-ha-tang}
 
-Trong những năm gần đây, sự bùng nổ của các thiết bị thông minh đã làm thay đổi sâu sắc cấu trúc sinh hoạt của hộ gia đình hiện đại. Mạng gia đình không còn đơn thuần phục vụ nhu cầu kết nối máy tính cá nhân để duyệt web hay gửi thư điện tử, mà đã chuyển mình thành một trung tâm điều phối phức tạp kết nối hàng chục đến hàng trăm thiết bị thuộc hệ sinh thái IoT~\cite{alfuqaha2015internet}.
+\subsection{Kiến trúc mạng camera gia đình truyền thống}
+\label{subsec:kien-truc-mang-camera-truyen-thong}
 
-\subsection{Kiến trúc mạng gia đình truyền thống}
-\label{subsec:mang-gia-dinh-truyen-thong}
+\subsubsection*{a) Khái niệm hệ thống mạng camera giám sát gia đình}
 
-Kiến trúc mạng gia đình truyền thống chủ yếu được xây dựng dựa trên mô hình \textbf{mạng phẳng}. Trong mô hình này, nhà cung cấp dịch vụ Internet (ISP) cung cấp một thiết bị đầu cuối tích hợp (thường là modem kiêm router và điểm truy cập không dây -- AP). Toàn bộ các thiết bị trong gia đình -- bao gồm máy tính xách tay cá nhân, điện thoại thông minh, hệ thống lưu trữ gắn mạng (NAS), camera an ninh giám sát, bóng đèn thông minh, ổ cắm điều khiển từ xa và các cảm biến môi trường -- đều kết nối trực tiếp vào cùng một mạng cục bộ (LAN) và chia sẻ chung một không gian địa chỉ IP cũng như một miền quảng bá (broadcast domain) duy nhất~\cite{kurose2021computer, tanenbaum2011computer}.
+Hệ thống mạng camera giám sát gia đình sử dụng các camera Giao thức Internet (IP) để thu nhận hình ảnh, mã hóa dữ liệu và truyền luồng video qua hạ tầng mạng tới thiết bị ghi hình hoặc thiết bị đầu cuối của người dùng. Trong mạng, camera IP hoạt động như một thiết bị đầu cuối có giao diện mạng và địa chỉ IP riêng.
 
-Mô hình mạng phẳng mang lại ưu điểm nổi bật là tính đơn giản trong khâu lắp đặt và sử dụng, người dùng không cần có kiến thức chuyên sâu về kỹ thuật mạng vẫn có thể dễ dàng cho thiết bị mới gia nhập hệ thống. Tuy nhiên, kiến trúc này bộc lộ những hạn chế kỹ thuật cố hữu khi quy mô thiết bị gia tăng:
-\begin{itemize}
-    \item \textbf{Quá tải miền quảng bá:} Trong cùng một miền quảng bá, mọi gói tin quảng bá (ARP request, DHCP discover, gói tin định danh dịch vụ mDNS/SSDP) phát ra từ bất kỳ nút mạng nào đều phải được truyền tải đến tất cả các nút còn lại, gây tiêu tốn tài nguyên xử lý của vi điều khiển trên thiết bị IoT và lãng phí băng thông không dây.
-    \item \textbf{Thiếu cơ chế cách ly tài nguyên:} Mọi nút trong mạng phẳng đều có khả năng nhìn thấy và gửi trực tiếp các gói tin đến bất kỳ nút nào khác ở tầng liên kết dữ liệu mà không chịu sự kiểm soát của router hay tường lửa.
-    \item \textbf{Lan truyền rủi ro an ninh:} Khi một nút mạng có độ bảo mật thấp (chẳng hạn như một camera giá rẻ) bị mã độc xâm nhập, toàn bộ mạng nội bộ bị phơi bày trước các cuộc tấn công nghe lén (sniffing), giả mạo địa chỉ (ARP spoofing) hoặc dò quét cổng dịch vụ nội bộ nhằm tấn công các thiết bị cá nhân nhạy cảm chứa tài khoản ngân hàng và dữ liệu công việc.
-\end{itemize}
+Xét theo cấu trúc mạng máy tính, hệ thống gồm ba thành phần cơ bản: thiết bị đầu cuối (tạo và nhận dữ liệu), môi trường truyền dẫn (cáp mạng, sóng vô tuyến) và thiết bị trung gian (chuyển tiếp dữ liệu). Cách phân chia này giúp xác định vị trí phát sinh sự cố khi camera mất kết nối, trễ hình hoặc gián đoạn ghi hình.
 
-\subsection{Đặc thù lưu lượng và giao thức IoT}
-\label{subsec:dac-thu-luu-luong-giao-thuc-iot}
+\subsubsection*{b) Các thành phần chính của hệ thống}
 
-Lưu lượng truyền tải trong hệ sinh thái IoT gia đình có tính đa dạng và bất đối xứng rất cao, phụ thuộc vào bản chất chức năng của từng nhóm thiết bị~\cite{alfuqaha2015internet}:
+Các thành phần cơ bản của hệ thống camera IP gia đình được tổng hợp trong Bảng~\ref{tab:thanh-phan-he-thong}.
+
+\begin{table}[H]
+\centering
+\caption{Các thành phần của hệ thống mạng camera IP gia đình}
+\label{tab:thanh-phan-he-thong}
+\fontsize{10pt}{14pt}\selectfont
+\begin{tabularx}{\textwidth}{|p{2.9cm}|p{4.8cm}|L|}
+\hline
+\textbf{Thành phần} & \textbf{Chức năng chính} & \textbf{Nội dung cần xem xét khi thiết kế} \\ \hline
+\textbf{Camera IP} & Thu nhận hình ảnh, mã hóa và cung cấp luồng video & Chuẩn nén, bitrate, số luồng, giao diện Ethernet hoặc Wi-Fi \\ \hline
+\textbf{Switch} & Kết nối thiết bị có dây, chuyển tiếp khung Ethernet & Tốc độ cổng, đường uplink, hỗ trợ mạng cục bộ ảo (VLAN) và cấp nguồn qua cáp mạng (PoE) \\ \hline
+\textbf{Access Point} & Cung cấp kết nối không dây & Vùng phủ sóng, mức nhiễu, số thiết bị và ánh xạ định danh mạng (SSID) vào VLAN \\ \hline
+\textbf{Router/Firewall} & Định tuyến giữa các mạng và kiểm soát lưu lượng & Năng lực xử lý, chính sách truy cập, mạng riêng ảo (VPN) và định tuyến liên VLAN \\ \hline
+\textbf{Đầu ghi hình mạng (NVR)} & Tiếp nhận, ghi và quản lý video từ camera & Khả năng tương thích camera, băng thông ghi hình và dung lượng lưu trữ \\ \hline
+\textbf{Thiết bị người dùng} & Xem trực tiếp, xem lại hoặc quản trị hệ thống & Quyền truy cập và số phiên xem đồng thời \\ \hline
+\textbf{Hệ thống cấp nguồn} & Cấp điện cho camera và thiết bị mạng & Công suất, khả năng dự phòng và tính tương thích \\ \hline
+\end{tabularx}
+\end{table}
+
+Ở các thiết bị mạng gia đình phổ thông, chức năng router, switch, Access Point (AP) và tường lửa thường tích hợp chung trong một vỏ máy vật lý. Tuy nhiên, khi thiết kế và phân tích kỹ thuật, vẫn cần phân biệt từng chức năng để xác định đúng cơ chế chuyển tiếp và lọc lưu lượng.
+
+\subsubsection*{c) Mô hình kết nối truyền thống}
+
+Trong mô hình truyền thống, camera, đầu ghi NVR (nếu có), máy tính và điện thoại thường kết nối chung vào một mạng cục bộ (LAN) phẳng, chẳng hạn dải \texttt{192.168.1.0/24} với gateway của router tại \texttt{192.168.1.1}~\cite{kurose2022computer, tanenbaum2014computer}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/hinh_1_1_mang_lan_phang.png}
+\caption{Mô hình mạng camera gia đình dùng chung một mạng LAN}
+\label{fig:mang-lan-phang}
+\vspace{4pt}
+{\footnotesize\textit{Nguồn: Xây dựng cho đề tài, vận dụng mô hình mạng gia đình trong~\cite{kurose2022computer}, mục 1.2.1 và kiến thức LAN trong~\cite{tanenbaum2014computer}. Các thành phần camera và NVR được bổ sung theo phạm vi nghiên cứu.}}
+\end{figure}
+
+Khi không có cơ chế cô lập bổ sung, các thiết bị trong cùng một VLAN trao đổi dữ liệu trực tiếp ở tầng liên kết dữ liệu thông qua switch mà không đi qua bộ định tuyến~\cite{tanenbaum2014computer}. Hệ quả là chính sách tường lửa đặt trên router không thể kiểm soát hay ngăn chặn lưu lượng giao tiếp nội bộ giữa các thiết bị trong cùng mạng LAN.
+
+\subsubsection*{d) Quá trình trao đổi dữ liệu}
+
+Hoạt động truyền nhận video diễn ra theo năm bước:
 \begin{enumerate}
-    \item \textbf{Lưu lượng dạng chu kỳ với kích thước gói tin nhỏ:} Xuất phát từ các cảm biến nhiệt độ, độ ẩm, cảm biến chuyển động hoặc công tắc thông minh. Các thiết bị này định kỳ gửi các bản tin đo đạc có kích thước từ vài chục đến vài trăm byte, đòi hỏi băng thông rất thấp nhưng yêu cầu tiết kiệm năng lượng tối đa.
-    \item \textbf{Lưu lượng đa phương tiện băng thông lớn liên tục:} Xuất phát từ hệ thống camera an ninh giám sát IP độ nét cao (Full HD, 2K hoặc 4K). Dữ liệu video được mã hóa theo chuẩn H.264/H.265 và truyền tải liên tục qua giao thức RTSP (Real-Time Streaming Protocol) hoặc HTTP-FLV/WebRTC. Luồng dữ liệu này yêu cầu băng thông liên tục từ $2\text{ Mbps}$ đến hơn $10\text{ Mbps}$ cho mỗi camera, đồng thời đòi hỏi độ trễ cực thấp và tỷ lệ mất gói gần như bằng không để tránh giật lag hình ảnh.
+    \item Camera thu hình và mã hóa thành dữ liệu video số.
+    \item Camera và thiết bị nhận thiết lập phiên truyền dữ liệu và thương lượng các tham số cần thiết.
+    \item Dữ liệu được đóng gói lần lượt qua các tầng giao thức mạng.
+    \item Switch hoặc AP chuyển tiếp gói tin trên đường truyền.
+    \item NVR tiếp nhận để lưu trữ (hoặc thiết bị người dùng trực tiếp nhận luồng), giải mã và hiển thị hình ảnh.
 \end{enumerate}
 
-Về phương thức truyền thông, hệ sinh thái IoT sử dụng đa dạng các chuẩn vô tuyến và giao thức tầng ứng dụng:
+Về vai trò giao tiếp, cần phân biệt nguồn phát dữ liệu với bên khởi tạo kết nối: camera là nguồn tạo video, nhưng trong phần lớn cơ chế truyền, NVR hoặc phần mềm giám sát mới là máy khách chủ động gửi yêu cầu kéo luồng dữ liệu từ camera.
+
+\subsubsection*{e) Hạn chế của kiến trúc mạng phẳng}
+
+Mô hình dùng chung một mạng LAN đơn giản khi lắp đặt nhưng tồn tại nhiều nhược điểm về bảo mật và hiệu năng:
 \begin{itemize}
-    \item \textbf{Các chuẩn kết nối không dây:}
-    \begin{itemize}
-        \item \textbf{Wi-Fi (IEEE 802.11):} Cung cấp băng thông lớn, kết nối trực tiếp vào hạ tầng mạng IP sẵn có nhưng tiêu thụ điện năng tương đối cao, thường áp dụng cho camera an ninh, Smart TV và thiết bị gia dụng cắm nguồn trực tiếp.
-        \item \textbf{Zigbee (IEEE 802.15.4) và Z-Wave:} Hoạt động ở mức tiêu thụ điện năng cực thấp, hỗ trợ mạng hình lưới (mesh topology), thích hợp cho hệ thống cảm biến và công tắc dùng pin thông qua một cổng kết nối trung tâm (hub/gateway).
-        \item \textbf{Bluetooth Low Energy (BLE):} Thích hợp cho các kết nối phạm vi ngắn, cấu hình nhanh thiết bị thông minh thông qua điện thoại.
-    \end{itemize}
-    \item \textbf{Các giao thức truyền tin tầng ứng dụng:}
-    \begin{itemize}
-        \item \textbf{MQTT (Message Queuing Telemetry Transport):} Giao thức truyền tin gọn nhẹ xây dựng trên nền TCP, vận hành theo mô hình Xuất bản / Đăng ký (Publish/Subscribe) thông qua máy chủ môi giới (broker). MQTT giảm thiểu tối đa overhead của tiêu đề gói tin, hỗ trợ ba mức cam kết chất lượng dịch vụ (QoS 0, 1, 2) và tính năng kiểm tra trạng thái hoạt động (Keep-Alive), là lựa chọn tối ưu cho hệ thống nhà thông minh.
-        \item \textbf{HTTP/HTTPS:} Hoạt động theo mô hình Yêu cầu / Đáp ứng (Request/Response) truyền thống dựa trên RESTful API. Mặc dù dễ tích hợp với các dịch vụ đám mây, HTTP có chi phí đóng gói tiêu đề lớn và tiêu hao nhiều năng lượng hơn trên các vi điều khiển nhỏ.
-        \item \textbf{CoAP (Constrained Application Protocol):} Được thiết kế chuyên biệt cho thiết bị bị giới hạn tài nguyên tính toán và bộ nhớ. CoAP vận hành trên nền UDP, sử dụng cơ chế truyền tin hướng thông điệp ngắn gọn và hỗ trợ cả hai mô hình truyền thông tin cậy lẫn không tin cậy.
-    \end{itemize}
+    \item Không phân tách được camera và thiết bị cá nhân theo mức độ tin cậy.
+    \item Khi một camera hoặc thiết bị Internet of Things (IoT) bị chiếm quyền điều khiển, đối tượng tấn công có thể lợi dụng thiết bị đó để dò quét các dịch vụ khác trong cùng mạng nội bộ.
+    \item Khó thiết lập chính sách kiểm soát truy cập riêng cho từng nhóm thiết bị.
+    \item Toàn bộ thiết bị dùng chung một broadcast domain.
+    \item Nhiều luồng video dễ gây tranh chấp băng thông trên cùng liên kết truyền dẫn mà không có cơ chế ưu tiên.
 \end{itemize}
 
-\section{Thách thức về hiệu năng và an ninh mạng IoT gia đình}
+\subsection{Đặc điểm kết nối và giao thức truyền dữ liệu của camera IP}
+\label{subsec:dac-diem-ket-noi-giao-thuc}
+
+\subsubsection*{a) Mô hình phân tầng OSI và TCP/IP}
+
+Kiến trúc mạng phân tầng chia quá trình truyền thông thành các tầng chức năng độc lập, trong đó mỗi tầng sử dụng dịch vụ của tầng dưới và cung cấp dịch vụ cho tầng trên. Theo giáo trình \textit{Computer Networks and Internets}, kiến trúc Internet gồm năm tầng (vật lý, giao diện mạng, Internet, giao vận và ứng dụng), rất thuận tiện để mô tả đường đi của luồng video từ camera đến thiết bị nhận~\cite{comer2015computer}.
+
+Khác với mô hình Kết nối hệ thống mở (OSI) gồm bảy tầng, mô hình Bộ giao thức điều khiển truyền vận và Internet (TCP/IP) gộp chức năng của tầng phiên và tầng trình diễn vào tầng ứng dụng~\cite{tanenbaum2014computer}. Bảng~\ref{tab:mo-hinh-internet-5-tang} minh họa việc áp dụng mô hình Internet năm tầng vào hệ thống camera IP.
+
+\begin{table}[H]
+\centering
+\caption[Áp dụng mô hình Internet năm tầng vào hệ thống camera IP]{Áp dụng mô hình Internet năm tầng vào hệ thống camera IP~\cite{kurose2022computer, comer2015computer, onvif_profile_t, rfc3550, rfc7826, meraki_vlan_8021q}}
+\label{tab:mo-hinh-internet-5-tang}
+\fontsize{10pt}{14pt}\selectfont
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{5.0cm}|L|}
+\hline
+\textbf{Tầng} & \textbf{Chức năng} & \textbf{Ví dụ trong hệ thống camera} \\ \hline
+\textbf{Ứng dụng} & Cung cấp dịch vụ, điều khiển phiên và trao đổi dữ liệu ứng dụng & RTSP, RTP/RTCP, HTTP/HTTPS, DNS, DHCP; các dịch vụ theo đặc tả ONVIF \\ \hline
+\textbf{Giao vận} & Truyền dữ liệu giữa các tiến trình đầu cuối & TCP, Giao thức gói dữ liệu người dùng (UDP) \\ \hline
+\textbf{Internet / Mạng} & Định địa chỉ logic và định tuyến gói tin giữa các mạng & IPv4, Giao thức thông báo điều khiển Internet (ICMP) \\ \hline
+\textbf{Giao diện mạng / Liên kết dữ liệu} & Đóng khung dữ liệu, định địa chỉ điều khiển truy nhập môi trường (MAC) và truy nhập môi trường & Ethernet (IEEE 802.3), Wi-Fi (IEEE 802.11 MAC), VLAN (IEEE 802.1Q) \\ \hline
+\textbf{Vật lý} & Truyền tải chuỗi bit dưới dạng tín hiệu trên môi trường vật lý & Tín hiệu điện trên cáp xoắn đôi, sóng vô tuyến \\ \hline
+\end{tabularx}
+\end{table}
+
+Quá trình đóng gói dữ liệu theo chiều gửi đi qua chuỗi Đơn vị dữ liệu giao thức (PDU):
+
+\begin{center}
+\textit{Dữ liệu ứng dụng} $\rightarrow$ \textit{Segment (TCP) / Datagram (UDP)} $\rightarrow$ \textit{Gói tin (IP Packet)} $\rightarrow$ \textit{Khung dữ liệu (Frame)} $\rightarrow$ \textit{Chuỗi bit vật lý}
+\end{center}
+
+Tại bên nhận, quá trình mở gói diễn ra theo chiều ngược lại dựa trên thông tin tiêu đề ở từng tầng~\cite{comer2015computer}.
+
+\subsubsection*{b) Kết nối có dây, không dây và cấp nguồn}
+
+\begin{itemize}
+    \item \textbf{Kết nối có dây qua Ethernet:} Camera kết nối với switch thông qua cáp mạng Ethernet. Phương thức này có độ ổn định cao, ít chịu ảnh hưởng bởi vật cản và nhiễu sóng. Khi có nhiều camera, cần chú ý dung lượng đường uplink từ switch đến router hoặc NVR để tránh nghẽn mạng.
+    \item \textbf{Kết nối không dây qua Wi-Fi:} Camera kết nối với mạng thông qua AP. Phương thức này thuận tiện khi lắp đặt nhưng chất lượng truyền dữ liệu phụ thuộc vào khoảng cách, vật cản và mức độ nhiễu sóng.
+    \item \textbf{Cấp nguồn PoE:} Cho phép truyền dữ liệu và cấp điện cho camera trên cùng một dây cáp mạng~\cite{cisco_poe_guide}.
+    \item \textbf{Công nghệ kết nối không dây khác trong hệ sinh thái IoT:} Ngoài Wi-Fi, hệ sinh thái IoT gia đình còn sử dụng các công nghệ kết nối không dây như Zigbee, Z-Wave và Bluetooth. Việc lựa chọn công nghệ phụ thuộc vào nhu cầu truyền dữ liệu, phạm vi kết nối và mức tiêu thụ năng lượng của từng thiết bị, được đối chiếu trong Bảng~\ref{tab:so-sanh-khong-day}.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{So sánh các công nghệ kết nối không dây trong hệ thống IoT gia đình}
+\label{tab:so-sanh-khong-day}
+\fontsize{10pt}{14pt}\selectfont
+\begin{tabularx}{\textwidth}{|p{3.4cm}|p{6.0cm}|L|}
+\hline
+\textbf{Công nghệ} & \textbf{Đặc điểm} & \textbf{Ứng dụng} \\ \hline
+Wi-Fi & Băng thông tương đối cao & Camera, Smart TV \\ \hline
+Zigbee & Công suất thấp, hỗ trợ mạng lưới mesh & Cảm biến, đèn \\ \hline
+Z-Wave & Tiết kiệm năng lượng, hỗ trợ mạng lưới mesh & Khóa cửa, công tắc \\ \hline
+Bluetooth / Bluetooth năng lượng thấp (BLE) & Kết nối tầm gần & Cảm biến, thiết bị đeo \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsubsection*{c) TCP, UDP và yêu cầu truyền video}
+
+TCP là giao thức giao vận hướng kết nối, bảo đảm truyền dữ liệu tin cậy và đúng thứ tự nhờ cơ chế đánh số thứ tự, gói báo nhận (ACK), bộ định thời phát lại và kiểm soát tắc nghẽn. Khi không nhận được ACK đúng hạn (do mất gói, mất ACK hoặc độ trễ tăng cao), bên gửi sẽ phát lại phân đoạn dữ liệu, còn bên nhận dựa vào số thứ tự để loại bỏ gói trùng lặp~\cite{kurose2022computer}. Ngược lại, UDP là giao thức không hướng kết nối, truyền các datagram theo cơ chế best-effort, không tự động phát lại hay sắp xếp thứ tự; việc phát hiện mất gói hoặc khôi phục trình tự khung hình do giao thức tầng trên như Giao thức truyền tải thời gian thực (RTP) hoặc ứng dụng đảm nhiệm~\cite{kurose2022computer}.
+
+Trong hệ thống camera IP, truyền tải qua TCP phù hợp khi cần đảm bảo dữ liệu ghi hình đầy đủ hoặc đi qua tường lửa hạn chế mở nhiều cổng động; còn truyền qua UDP loại bỏ độ trễ chờ phát lại của TCP, phù hợp cho giám sát trực tiếp thời gian thực nhưng đòi hỏi ứng dụng chấp nhận được tỷ lệ mất gói nhỏ. Việc lựa chọn phương thức nào phụ thuộc vào cấu hình thiết bị, chất lượng đường truyền và mục tiêu ưu tiên giữa xem trực tiếp hay ghi hình.
+
+\subsubsection*{d) Các giao thức và đặc tả liên quan đến hệ thống IoT và camera IP}
+
+Vai trò của từng giao thức và bộ đặc tả trong hệ thống camera IP và IoT gia đình được tổng hợp trong Bảng~\ref{tab:vai-tro-giao-thuc}.
+
+\begin{table}[htbp]
+\centering
+\caption[Vai trò của các giao thức và đặc tả trong hệ thống camera]{Vai trò của các giao thức và đặc tả trong hệ thống camera~\cite{tanenbaum2014computer, weissman2021principles, onvif_profile_t, rfc3550, rfc7826}}
+\label{tab:vai-tro-giao-thuc}
+\fontsize{9.5pt}{12.5pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{4.7cm}|L|}
+\hline
+\textbf{Giao thức / Đặc tả} & \textbf{Vai trò} & \textbf{Điểm cần phân biệt} \\ \hline
+\textbf{Giao thức truyền phát thời gian thực (RTSP)} & Thiết lập và điều khiển phiên truyền phát đa phương tiện & Chỉ đảm nhiệm điều khiển phiên (\texttt{SETUP}, \texttt{PLAY}, \texttt{TEARDOWN}), tách biệt với luồng dữ liệu video \\ \hline
+\textbf{RTP} & Đóng gói luồng dữ liệu media thời gian thực; gắn số thứ tự và dấu thời gian & Chạy trên tầng giao vận (thường là UDP) và không tự bảo đảm chất lượng dịch vụ (QoS) \\ \hline
+\textbf{Giao thức điều khiển RTP (RTCP)} & Trao đổi thông tin điều khiển và thống kê chất lượng phiên RTP & Phản hồi tỷ lệ mất gói, biến thiên độ trễ và đồng bộ thời gian \\ \hline
+\textbf{Open Network Video Interface Forum (ONVIF)} & Bộ đặc tả chuẩn hóa khả năng tương tác giữa camera và phần mềm quản lý video & Là chuẩn giao tiếp ở tầng ứng dụng, không phải giao thức truyền tải dữ liệu \\ \hline
+\textbf{Giao thức truyền tải siêu văn bản (HTTP) / HTTPS} & Truy cập giao diện cấu hình web và giao diện lập trình ứng dụng (API) của thiết bị & HTTPS sử dụng lớp mã hóa Bảo mật tầng giao vận (TLS) để bảo vệ thông tin đăng nhập và cấu hình \\ \hline
+\textbf{Giao thức cấu hình máy chủ động (DHCP)} & Cấp phát cấu hình IP tự động cho thiết bị trong mạng & Cần gán IP tĩnh hoặc DHCP Reservation để cố định địa chỉ camera cho quy tắc Danh sách kiểm soát truy cập (ACL) và QoS \\ \hline
+\textbf{Hệ thống phân giải tên miền (DNS)} & Phân giải tên miền phục vụ đồng bộ giờ qua Giao thức thời gian mạng (NTP) hoặc dịch vụ đám mây & Cần thiết khi thiết bị truy cập máy chủ bên ngoài bằng tên miền \\ \hline
+\textbf{Message Queuing Telemetry Transport (MQTT)} & Trao đổi thông điệp IoT & Mô hình Publish/Subscribe thông qua Broker \\ \hline
+\textbf{Constrained Application Protocol (CoAP)} & Trao đổi dữ liệu với thiết bị hạn chế tài nguyên & Mô hình Request/Response, chi phí đóng gói thấp \\ \hline
+\end{tabularx}
+\end{table}
+
+Khi cấu hình tường lửa hoặc ACL, cần phân biệt giữa RTSP và RTP~\cite{rfc3550, rfc7826}. Việc chỉ mở cổng điều khiển RTSP (mặc định TCP 554) chưa đủ để luồng hình ảnh đi qua nếu dữ liệu media RTP truyền trên các cổng UDP động được thương lượng riêng, trừ trường hợp thiết bị cấu hình truyền xen kẽ RTP lồng trong kết nối TCP của RTSP~\cite{rfc3550, rfc7826}. Báo cáo sử dụng RTSP 1.0 theo Tài liệu đề nghị chuẩn hóa (RFC) 2326 làm cơ sở phân tích quá trình thiết lập và điều khiển phiên truyền phát trong hệ thống camera IP theo đặc tả ONVIF. RTSP 2.0 (RFC 7826) là phiên bản thay thế, tuy nhiên khi triển khai thực tế cần đối chiếu phiên bản giao thức được thiết bị hỗ trợ.
+
+\subsubsection*{e) Đặc điểm dữ liệu video}
+
+Các camera IP hiện nay sử dụng phổ biến chuẩn nén Mã hóa video nâng cao (AVC / H.264) và Mã hóa video hiệu quả cao (HEVC / H.265) theo đặc tả ONVIF Profile T nhằm giảm băng thông truyền tải và dung lượng lưu trữ~\cite{onvif_profile_t}. Lưu lượng mạng thực tế của mỗi camera phụ thuộc vào năm yếu tố: độ phân giải khung hình, tốc độ khung hình mỗi giây (FPS), mức bitrate cùng chế độ điều khiển tốc độ bit cố định (CBR) hoặc biến thiên (VBR), mức độ chuyển động trong khung cảnh và tổng số luồng (luồng chính và luồng phụ) đang được truy cập đồng thời. Do đó, việc tách biệt luồng phục vụ giám sát với lưu lượng quản trị là cơ sở quan trọng để quy hoạch băng thông và phân vùng mạng hợp lý.
+
+\section{Thách thức về hiệu năng và an ninh mạng camera gia đình}
 \label{sec:thach-thuc-hieu-nang-an-ninh}
 
 \subsection{Vấn đề hiệu năng mạng}
-\label{subsec:van-de-hieu-nang}
+\label{subsec:van-de-hieu-nang-mang}
 
-Hệ thống mạng gia đình khi triển khai số lượng lớn thiết bị IoT phải đối mặt với các thách thức kỹ thuật nghiêm trọng về mặt hiệu năng:
-\begin{enumerate}
-    \item \textbf{Tắc nghẽn băng thông và suy thoái đường truyền:} Sự xuất hiện đồng thời của nhiều camera an ninh truyền phát liên tục tạo ra tải lưu lượng lớn trên cả hai chiều: cục bộ (đến đầu ghi hình mạng NAS) và đi ra Internet (đến máy chủ đám mây của nhà sản xuất). Tải lưu lượng này dễ dàng lấp đầy dung lượng kênh truyền vô tuyến của điểm truy cập gia đình.
-    \item \textbf{Xung đột tần số và can nhiễu sóng vô tuyến:} Phần lớn các thiết bị IoT giá rẻ chỉ hỗ trợ băng tần $2.4\text{ GHz}$. Băng tần này chỉ có 3 kênh truyền không chồng lấn (kênh 1, 6 và 11). Khi hàng chục cảm biến, camera cùng các thiết bị di động của gia đình và mạng Wi-Fi của các hộ lân cận cùng phát sóng trên băng tần này, hiện tượng can nhiễu kênh (co-channel interference) và xung đột khung truyền tăng vọt, kích hoạt cơ chế lùi thời gian ngẫu nhiên (backoff) của chuẩn CSMA/CA, làm sụt giảm nghiêm trọng hiệu suất truyền dẫn thực tế.
-    \item \textbf{Gia tăng độ trễ và tỷ lệ mất gói:} Độ trễ khứ hồi (RTT -- Round-Trip Time) và biến thiên độ trễ (jitter) tăng mạnh khiến các ứng dụng nhạy cảm với thời gian như hội nghị truyền hình, gọi thoại trực tuyến hoặc xem hình ảnh camera an ninh theo thời gian thực bị giật lag, mất khung hình và suy giảm độ tin cậy.
-\end{enumerate}
+\subsubsection*{a) Băng thông, thông lượng và điểm nghẽn}
 
-\subsection{Rủi ro bảo mật và tấn công mạng}
-\label{subsec:rui-ro-bao-mat}
+Băng thông là tốc độ truyền dữ liệu tối đa theo lý thuyết của một liên kết, còn thông lượng là tốc độ thực tế đạt được khi hệ thống vận hành. Trên một đường truyền gồm nhiều chặng nối tiếp, thông lượng toàn tuyến bị giới hạn bởi chặng có năng lực thấp nhất (điểm nghẽn) và tiếp tục giảm xuống khi có nhiều luồng dữ liệu cùng chia sẻ đường truyền~\cite{kurose2022computer}.
 
-Bên cạnh bài toán hiệu năng, vấn đề an ninh thông tin trong mạng IoT gia đình là một rủi ro đặc biệt nghiêm trọng do những nguyên nhân sau~\cite{antonakakis2017understanding}:
+Trong mạng camera gia đình, điểm nghẽn thường rơi vào năm vị trí:
 \begin{itemize}
-    \item \textbf{Lỗ hổng bảo mật cố hữu của thiết bị giá rẻ:} Nhiều nhà sản xuất thiết bị IoT vì tối ưu giá thành và rút ngắn thời gian ra mắt thị trường đã bỏ qua các tiêu chuẩn an toàn thông tin cơ bản: cài đặt mật khẩu quản trị mặc định dễ đoán (như \texttt{admin/admin}, \texttt{123456}), không mã hóa dữ liệu truyền thông, mở sẵn các dịch vụ quản trị từ xa nguy hiểm (Telnet, UPnP) và không phát hành bản vá cập nhật firmware định kỳ.
-    \item \textbf{Nguy cơ bị biến thành mạng botnet:} Mã độc Mirai và các biến thể hiện đại đã chứng minh khả năng quét tự động toàn bộ không gian địa chỉ IPv4 để chiếm quyền điều khiển hàng triệu camera an ninh và router gia đình, tập hợp chúng thành các mạng máy tính ma (botnet) quy mô lớn để thực hiện tấn công từ chối dịch vụ phân tán (DDoS) làm tê liệt hạ tầng mạng toàn cầu~\cite{antonakakis2017understanding}.
-    \item \textbf{Rò rỉ dữ liệu riêng tư và tấn công nội bộ:} Khi một camera giám sát bị can thiệp trái phép, kẻ tấn công không chỉ có thể xem trộm hình ảnh sinh hoạt riêng tư của gia đình mà còn sử dụng thiết bị này như một điểm tựa (pivot point) để thực hiện các cuộc tấn công nội bộ sang máy tính cá nhân, giải mã gói tin truyền thông và đánh cắp thông tin thẻ tín dụng hoặc tài liệu bí mật.
+    \item Kết nối Wi-Fi từ camera tới AP.
+    \item Đường uplink từ switch nối camera về router.
+    \item Cổng mạng của đầu ghi NVR (nếu sử dụng lưu trữ tập trung).
+    \item Router khi phải xử lý đồng thời định tuyến liên VLAN và lọc gói tin.
+    \item Đường truyền Internet (đặc biệt là chiều tải lên) khi người dùng xem camera từ xa.
 \end{itemize}
 
-\section{Các giải pháp tối ưu hóa hiệu năng mạng}
+\textit{Ví dụ tính toán minh họa:} Giả sử hệ thống gồm hai camera có độ phân giải 1080p, mỗi camera phát một luồng video với bitrate trung bình $4\text{ Mbps}$. Nếu hai luồng cùng đi qua một liên kết, tổng băng thông video trên liên kết đó là:
+\[
+B_{\text{video}} = 2 \times 4 = 8\text{ Mbps}.
+\]
+
+Tuy nhiên, bitrate video chưa phản ánh đầy đủ lượng tài nguyên đường truyền cần sử dụng. Trong quá trình đóng gói dữ liệu, các giao thức mạng bổ sung thông tin điều khiển, địa chỉ và kiểm tra lỗi. Phần chi phí bổ sung này được gọi là protocol overhead.
+
+Giả sử camera truyền video qua RTP/UDP/IPv4 trên liên kết Ethernet trunk sử dụng chuẩn IEEE 802.1Q, các thành phần overhead được xác định trong Bảng~\ref{tab:chi-phi-overhead}.
+
+\begin{table}[H]
+\centering
+\caption{Chi phí đóng gói và truyền dẫn dữ liệu video}
+\label{tab:chi-phi-overhead}
+\fontsize{10pt}{14pt}\selectfont
+\begin{tabularx}{0.78\textwidth}{|L|c|}
+\hline
+\textbf{Thành phần} & \textbf{Kích thước (byte)} \\ \hline
+Ethernet Header & 14 \\ \hline
+VLAN Tag (IEEE 802.1Q) & 4 \\ \hline
+IPv4 Header & 20 \\ \hline
+UDP Header & 8 \\ \hline
+RTP Header & 12 \\ \hline
+Chuỗi kiểm tra khung (FCS) & 4 \\ \hline
+Preamble và Dấu bắt đầu khung (SFD) & 8 \\ \hline
+Khoảng cách giữa các khung (IFG) & 12 \\ \hline
+\textbf{Tổng overhead tương đương} & \textbf{82} \\ \hline
+\end{tabularx}
+\end{table}
+
+Giả sử mỗi gói RTP chứa $1.400\text{ byte}$ dữ liệu video, băng thông sử dụng trên đường truyền được tính theo công thức:
+\[
+B_{\text{net}} = B_{\text{video}} \times \frac{L + H}{L},
+\]
+trong đó:
+\begin{itemize}
+    \item $B_{\text{video}}$: Tổng bitrate video ($\text{Mbps}$).
+    \item $L$: Kích thước dữ liệu hữu ích ($\text{byte}$).
+    \item $H$: Overhead tương đương ($\text{byte}$).
+\end{itemize}
+
+Thay số vào công thức:
+\[
+B_{\text{net}} = 8 \times \frac{1400 + 82}{1400} \approx 8{,}47\text{ Mbps}.
+\]
+
+Nếu dự phòng bổ sung $20\%$ cho thời điểm lưu lượng tăng, băng thông thiết kế là:
+\[
+B_{\text{tk}} = B_{\text{net}} \times (1 + 20\%) = 8{,}47 \times 1{,}2 \approx 10{,}16\text{ Mbps}.
+\]
+
+Như vậy, khi tính đến chi phí đóng gói, truyền dẫn và hệ số dự phòng bổ sung, nhu cầu băng thông ước tính của hai camera trên liên kết Ethernet trunk là khoảng $10{,}16\text{ Mbps}$. Kết quả này được tính theo các giả định về kích thước gói tin và bitrate, chưa bao gồm overhead của kết nối Wi-Fi và không phải số liệu đo thực tế trên Cisco Packet Tracer.
+
+\subsubsection*{b) Độ trễ truyền dữ liệu và độ trễ hiển thị}
+
+Tổng độ trễ tại một nút mạng ($d_{\text{nút}}$) gồm bốn thành phần~\cite{kurose2022computer, tanenbaum2014computer}:
+\[
+d_{\text{nút}} = d_{\text{xử lý}} + d_{\text{hàng đợi}} + d_{\text{truyền}} + d_{\text{lan truyền}},
+\]
+trong đó:
+\begin{itemize}
+    \item $d_{\text{xử lý}}$: thời gian nút mạng kiểm tra tiêu đề và xử lý gói tin.
+    \item $d_{\text{hàng đợi}}$: thời gian gói tin nằm chờ trong bộ đệm trước khi được phát đi.
+    \item $d_{\text{truyền}}$: thời gian đẩy toàn bộ các bit của gói tin lên đường truyền.
+    \item $d_{\text{lan truyền}}$: thời gian tín hiệu vật lý đi từ đầu này sang đầu kia của liên kết.
+\end{itemize}
+
+Với gói tin dài $L$ (bit) truyền trên liên kết có tốc độ $R$ ($\text{bit/s}$), độ trễ truyền được tính bằng:
+\[
+d_{\text{truyền}} = \frac{L}{R}.
+\]
+
+Ví dụ, một gói tin kích thước 1.500 byte (12.000 bit) đi qua cổng Ethernet 100~Mbps sẽ mất thời gian truyền là:
+\[
+d_{\text{truyền}} = \frac{1500 \times 8}{100 \times 10^{6}} = 0{,}00012\text{ s} = 0{,}12\text{ ms}.
+\]
+
+Với hệ thống camera, độ trễ người dùng nhìn thấy trên màn hình còn cộng thêm thời gian cảm biến thu hình, nén video, đệm dữ liệu và giải mã ở đầu nhận~\cite{axis2024latency}. Do đó, kết quả đo bằng lệnh \texttt{ping} phản ánh thời gian khứ hồi của gói tin ICMP trên mạng chứ chưa bao gồm toàn bộ độ trễ xử lý hình ảnh thực tế~\cite{axis2024latency}.
+
+\subsubsection*{c) Mất gói và biến thiên độ trễ}
+
+Mất gói xảy ra khi hàng đợi tại router hoặc switch bị đầy, dây cáp lỗi hoặc sóng Wi-Fi yếu. Tỷ lệ mất gói trong một lần đo được tính theo công thức:
+\[
+\text{Tỷ lệ mất gói (\%)} = \frac{N_{\text{gửi}} - N_{\text{nhận}}}{N_{\text{gửi}}} \times 100\%,
+\]
+trong đó $N_{\text{nhận}}$ đã loại bỏ các gói trùng lặp hoặc đến quá muộn.
+
+Jitter là độ biến thiên về thời gian đến giữa các gói tin liên tiếp. Với các phiên truyền RTP, chỉ số này được tính theo thuật toán interarrival jitter trong chuẩn RFC 3550~\cite{rfc3550}. Khi tỷ lệ mất gói hoặc jitter tăng cao, hình ảnh dễ bị giật, đứng hình hoặc vỡ khung; mức độ ảnh hưởng tùy thuộc vào giao thức truyền (TCP hay UDP) và bộ đệm của thiết bị nhận.
+
+\subsubsection*{d) Chia sẻ môi trường truyền không dây}
+
+Khác với cáp Ethernet cấp băng thông riêng cho từng cổng, các camera Wi-Fi, điện thoại và thiết bị gia dụng phải dùng chung một kênh truyền vô tuyến trong vùng phủ sóng. Khi nhiều thiết bị cùng phát đồng thời, cơ chế MAC của chuẩn IEEE 802.11 phải phân chia lượt truyền; việc tranh chấp và chờ kênh rỗi làm tăng độ trễ và kéo thông lượng thực tế xuống thấp hơn tốc độ danh định của Wi-Fi~\cite{comer2015computer, tanenbaum2014computer, kim2019industrial}. Vì vậy, khi dùng camera không dây, cần khảo sát chất lượng sóng ngay tại vị trí lắp đặt trong điều kiện nhiều thiết bị trong nhà cùng hoạt động~\cite{kim2019industrial}.
+
+\subsection{Rủi ro bảo mật và tấn công mạng camera}
+\label{subsec:rui-ro-bao-mat-camera}
+
+\subsubsection*{a) Tài khoản và mật khẩu yếu}
+
+Tài khoản quản trị cho phép thay đổi cấu hình mạng và truy cập luồng dữ liệu hình ảnh. Việc giữ nguyên mật khẩu mặc định của nhà sản xuất, đặt mật khẩu đơn giản hoặc dùng chung một tài khoản cho nhiều người làm tăng đáng kể nguy cơ bị dò quét và truy cập trái phép, đặc biệt khi thiết bị có kết nối ra ngoài hoặc bị tiếp cận từ các thiết bị khác trong mạng. Do đó, cần thiết lập mật khẩu mạnh riêng cho từng thiết bị và giới hạn số tài khoản có quyền quản trị~\cite{weissman2021principles}.
+
+\subsubsection*{b) Lỗ hổng phần mềm và dịch vụ không cần thiết}
+
+Camera IP và đầu ghi thường kích hoạt sẵn nhiều dịch vụ như giao diện web (HTTP/HTTPS), luồng RTSP, ONVIF hoặc kết nối Ngang hàng (P2P) đám mây. Mỗi dịch vụ mở thêm đều làm tăng bề mặt tấn công nếu phần mềm thiết bị tồn tại lỗ hổng chưa được vá. Tài liệu NISTIR 8259A xếp việc cập nhật firmware và kiểm soát truy cập vào các giao diện kết nối là những năng lực bảo mật cơ bản của thiết bị IoT~\cite{nistir8259a}. Khi cấu hình thực tế, cần rà soát và tắt các cổng, dịch vụ không phục vụ nhu cầu sử dụng.
+
+\subsubsection*{c) Nguy cơ bị lợi dụng để tham gia botnet}
+
+Camera IP bị chiếm quyền điều khiển có thể bị lôi kéo vào botnet để phát tán lưu lượng tấn công Từ chối dịch vụ phân tán (DDoS). Nghiên cứu phân tích mã độc Mirai cho thấy nhiều dòng camera và thiết bị nhúng dùng thông tin đăng nhập mặc định đã bị quét và chiếm quyền tự động để tạo các đợt tấn công quy mô lớn~\cite{antonakakis2017understanding}. Khi rơi vào tình huống này, camera không chỉ mất an toàn dữ liệu mà còn có thể làm cạn kiệt băng thông đường truyền và ảnh hưởng đến hoạt động của toàn mạng gia đình.
+
+\subsubsection*{d) Nguy cơ truy cập lan truyền trong mạng nội bộ}
+
+Trong mô hình mạng phẳng truyền thống, camera và máy tính cá nhân nằm chung một miền mạng nên có thể giao tiếp trực tiếp với nhau. Nếu một camera bị khai thác lỗ hổng và chiếm quyền điều khiển thiết bị, đối tượng tấn công có khả năng lợi dụng thiết bị này làm điểm trung gian để dò quét và tiếp cận các dịch vụ chia sẻ nội bộ trên máy tính hoặc thiết bị lưu trữ trong gia đình. Để hạn chế rủi ro lan truyền này, cần tách camera sang một phân vùng mạng riêng đi kèm quy tắc chặn các kết nối không cần thiết giữa các vùng, thay vì chỉ đổi dải địa chỉ IP.
+
+\subsubsection*{e) Rò rỉ hình ảnh và xâm phạm quyền riêng tư}
+
+Video từ camera gia đình ghi lại trực tiếp giờ giấc sinh hoạt, vị trí tài sản và hoạt động riêng tư của các thành viên. Nếu mở cổng truy cập camera trực tiếp ra Internet mà thiếu cơ chế xác thực mạnh và mã hóa đường truyền, dữ liệu hình ảnh có rủi ro bị truy cập trái phép hoặc rò rỉ ra bên ngoài~\cite{weissman2021principles}. Vì vậy, hệ thống cần phân tách rõ quyền giữa người chỉ xem trực tiếp, người được xem lại dữ liệu lưu trữ và người có quyền thay đổi cấu hình.
+
+\section{Các giải pháp tối ưu hóa hiệu năng mạng camera}
 \label{sec:giai-phap-toi-uu-hieu-nang}
 
-Để khắc phục các nhược điểm của mô hình mạng phẳng, kỹ thuật phân đoạn mạng và điều phối lưu lượng là hai giải pháp kỹ thuật bắt buộc phải được áp dụng đồng bộ~\cite{kurose2021computer, nguyenthuchai2010}.
+\subsection{Phân vùng mạng bằng VLAN và Subnetting}
+\label{subsec:phan-vung-vlan-subnetting}
 
-\subsection{Phân vùng mạng (VLAN và Subnetting)}
-\label{subsec:phan-vung-mang-vlan}
+\subsubsection*{a) Khái niệm VLAN}
 
-Kỹ thuật mạng cục bộ ảo (VLAN -- Virtual Local Area Network) cho phép phân chia logic một hạ tầng chuyển mạch vật lý thành nhiều mạng cục bộ độc lập ở tầng liên kết dữ liệu (tầng 2) theo tiêu chuẩn IEEE 802.1Q~\cite{ieee8021q2018}. Khi sử dụng VLAN, mỗi phân vùng mạng sở hữu một miền quảng bá riêng biệt. Các khung dữ liệu Ethernet di chuyển qua các liên kết trung kế (Trunk link) giữa router và switch được gắn thêm một trường tiêu đề 802.1Q chứa định danh VLAN ID có độ dài 12 bit (cho phép đánh số từ 1 đến 4094).
+VLAN cho phép chia các nhóm thiết bị thành những mạng LAN logic độc lập trên cùng hạ tầng chuyển mạch vật lý. Lưu lượng quảng bá được giới hạn trong phạm vi từng VLAN, tạo điều kiện tách riêng nhóm thiết bị người dùng tin cậy (\texttt{TRUSTED}), hệ thống camera giám sát (\texttt{CAMERA}) và thiết bị của khách (\texttt{GUEST}) thành các vùng riêng biệt~\cite{meraki_vlan_8021q}.
 
-Song hành với việc phân chia VLAN ở tầng 2, kỹ thuật chia mạng con (subnetting) ở tầng mạng (tầng 3) phân bổ cho mỗi VLAN một dải địa chỉ IP riêng biệt với mặt nạ mạng con (subnet mask) độc lập~\cite{kurose2021computer, doxuancho2018}. Kỹ thuật này mang lại các lợi ích to lớn:
+Trên các tuyến kết nối truyền tải nhiều VLAN giữa switch và router, chuẩn IEEE 802.1Q gắn thẻ định danh VLAN vào tiêu đề khung Ethernet~\cite{meraki_vlan_8021q}. Cổng access chỉ phục vụ một VLAN duy nhất cho thiết bị đầu cuối, trong khi cổng trunk truyền tải đồng thời lưu lượng của nhiều VLAN đã gắn thẻ~\cite{meraki_vlan_8021q}. Trong mô hình mạng gia đình, camera nối dây vào cổng access hoặc camera Wi-Fi kết nối qua AP đấu vào cổng access thuộc VLAN camera đều không cần tự cấu hình gắn thẻ 802.1Q; việc phân loại lưu lượng được thực hiện tập trung tại switch.
+
+\subsubsection*{b) Khái niệm Subnetting}
+
+Subnetting chia không gian địa chỉ IP thành các mạng con tương ứng với từng vùng logic. Với giao thức IPv4, subnet mask hoặc độ dài tiền tố xác định phần địa chỉ mạng và phần địa chỉ host~\cite{meraki_vlan_8021q}. Theo cách đánh địa chỉ thông thường, với tiền tố $/p$, tổng số địa chỉ trong một mạng con được xác định theo công thức:
+\[
+N = 2^{32 - p},
+\]
+trong đó số địa chỉ host khả dụng gán cho thiết bị là $2^{32 - p} - 2$ với $p \le 30$.
+
+Ví dụ, mạng con \texttt{192.168.20.0/24} dành cho phân vùng camera có các thông số kỹ thuật sau:
 \begin{itemize}
-    \item \textbf{Thu hẹp miền quảng bá:} Bão gói tin quảng bá phát ra từ một nhóm thiết bị (như các gói tin mDNS của thiết bị thông minh) bị giới hạn hoàn toàn trong phạm vi VLAN đó, không làm ảnh hưởng đến các máy tính cá nhân ở VLAN khác.
-    \item \textbf{Tăng cường khả năng quản trị và cách ly:} Tạo ranh giới rõ ràng giữa các khu vực chức năng khác nhau, ngăn chặn các luồng dữ liệu trái phép đi trực tiếp giữa các thiết bị mà chưa qua khâu kiểm soát của router.
-    \item \textbf{Tối ưu hóa bảng định tuyến và chuyển mạch:} Hạn chế hiện tượng tràn bảng địa chỉ MAC (MAC flooding) trên thiết bị chuyển mạch.
+    \item \textbf{Subnet mask:} \texttt{255.255.255.0}.
+    \item \textbf{Tổng số địa chỉ:} $2^{32 - 24} = 2^{8} = 256$ địa chỉ (tương ứng $254$ địa chỉ host khả dụng).
+    \item \textbf{Địa chỉ mạng:} \texttt{192.168.20.0}.
+    \item \textbf{Địa chỉ quảng bá:} \texttt{192.168.20.255}.
+    \item \textbf{Dải địa chỉ host thông thường:} \texttt{192.168.20.1} đến \texttt{192.168.20.254}.
 \end{itemize}
 
-\subsection{Quản lý chất lượng dịch vụ (QoS)}
-\label{subsec:quan-ly-qos}
+VLAN và mạng con hoạt động ở hai tầng khác nhau: VLAN cô lập miền quảng bá ở tầng liên kết dữ liệu, còn mạng con tổ chức không gian địa chỉ và định tuyến ở tầng mạng~\cite{meraki_vlan_8021q}. Trong mô hình mạng gia đình, mỗi VLAN được gán tương ứng với một mạng con tiền tố $/24$ nhằm đơn giản hóa việc quy hoạch địa chỉ, dễ đọc quy tắc lọc gói tin trên router và thuận tiện khi bổ sung thiết bị hoặc nút kiểm thử mà không phải chia lại dải mạng.
 
-Cơ chế quản lý chất lượng dịch vụ (QoS -- Quality of Service) là tập hợp các công nghệ và thuật toán cho phép hệ thống mạng phân loại, đánh dấu và điều phối tài nguyên băng thông cũng như hàng đợi gói tin trên các cổng mạng nhằm đảm bảo hiệu năng cam kết cho các luồng dữ liệu quan trọng~\cite{ciscoqos2014}.
+\subsubsection*{c) Phương án phân vùng đề xuất}
 
-Quy trình quản lý QoS bao gồm ba giai đoạn xử lý cốt lõi:
-\begin{enumerate}
-    \item \textbf{Phân loại và đánh dấu (Classification and Marking):} Nhận diện luồng dữ liệu dựa trên địa chỉ IP nguồn/đích, cổng dịch vụ hoặc giao thức tầng ứng dụng, sau đó đánh dấu mức độ ưu tiên vào trường DSCP (Differentiated Services Code Point, 6 bit trong tiêu đề IPv4/IPv6) hoặc trường CoS (Class of Service, 3 bit trong tiêu đề 802.1Q).
-    \item \textbf{Quản lý tắc nghẽn và cơ chế hàng đợi (Congestion Management):} Khi xảy ra hiện tượng quá tải băng thông trên router biên, các gói tin được đưa vào các hàng đợi riêng biệt tuân theo các giải thuật lập lịch:
-    \begin{itemize}
-        \item \textbf{Priority Queuing (PQ):} Các gói tin trong hàng đợi ưu tiên cao nhất luôn được phục vụ trước, phù hợp cho các gói tin thoại và video thời gian thực.
-        \item \textbf{Weighted Fair Queuing (WFQ):} Phân chia tỷ lệ băng thông công bằng giữa các luồng lưu lượng khác nhau dựa trên trọng số được gán.
-        \item \textbf{Class-Based Weighted Fair Queuing (CBWFQ):} Cho phép người quản trị định nghĩa các lớp lưu lượng cụ thể và cam kết băng thông tối thiểu cho từng lớp.
-    \end{itemize}
-    \item \textbf{Điều hòa lưu lượng (Traffic Shaping and Policing):} Kiểm soát và giới hạn tốc độ truyền tối đa của các luồng lưu lượng tải nền để tránh tình trạng chiếm dụng toàn bộ đường truyền ra Internet.
-\end{enumerate}
+Phương án phân chia VLAN và quy hoạch địa chỉ IP cho hệ thống mạng gia đình được trình bày trong Bảng~\ref{tab:phan-chia-vlan}.
 
-Đối với mạng gia đình có camera giám sát, QoS đóng vai trò quyết định trong việc bảo đảm luồng video giám sát không bị suy hao chất lượng khi có thiết bị khác tải tệp dung lượng lớn hoặc xem phim độ nét cao.
+\begin{table}[H]
+\centering
+\caption{Phương án phân chia VLAN và quy hoạch địa chỉ IP cho hệ thống mạng gia đình}
+\label{tab:phan-chia-vlan}
+\fontsize{9pt}{12.5pt}\selectfont
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{1.45cm}|>{\raggedright\arraybackslash}p{1.55cm}|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{2.75cm}|>{\raggedright\arraybackslash}p{2.15cm}|L|}
+\hline
+\textbf{VLAN} & \textbf{Tên vùng} & \textbf{Nhóm thiết bị} & \textbf{Mạng con} & \textbf{Gateway} & \textbf{Ví dụ địa chỉ IP} \\ \hline
+\textbf{VLAN 10} & \texttt{TRUSTED} & Máy tính, điện thoại và thiết bị quản trị tin cậy & \texttt{192.168.10.0/24} & \texttt{192.168.10.1} & \texttt{192.168.10.10} -- \texttt{192.168.10.13}\newline (hoặc cấp phát DHCP) \\ \hline
+\textbf{VLAN 20} & \texttt{CAMERA} & Camera giám sát IP / Webcam IoT & \texttt{192.168.20.0/24} & \texttt{192.168.20.1} & \texttt{192.168.20.10},\newline \texttt{192.168.20.11} \\ \hline
+\textbf{VLAN 30} & \texttt{GUEST} & Thiết bị truy cập mạng của khách & \texttt{192.168.30.0/24} & \texttt{192.168.30.1} & \texttt{192.168.30.10} \\ \hline
+\end{tabularx}
+\end{table}
+
+Việc phân chia thành ba VLAN giúp tách các nhóm thiết bị thành những miền quảng bá riêng. Lưu lượng giữa các VLAN được kiểm soát bằng ACL trên router.
+
+\subsubsection*{d) Định tuyến và kiểm soát giữa các VLAN}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/hinh_1_2_phan_vung_vlan.png}
+\caption{Mô hình phân vùng mạng camera gia đình bằng VLAN}
+\label{fig:phan-vung-vlan}
+\vspace{4pt}
+{\footnotesize\textit{Nguồn hình tham khảo: Dựng lại từ mô hình thực nghiệm của nhóm trên Cisco Packet Tracer.}}
+\end{figure}
+
+Lưu lượng trao đổi giữa các VLAN cần thông qua thiết bị có chức năng định tuyến tầng mạng. Router-on-a-Stick là một phương án định tuyến liên VLAN sử dụng các subinterface kết hợp với chuẩn IEEE 802.1Q. Mỗi subinterface được cấu hình địa chỉ IP làm gateway mặc định cho mạng con tương ứng~\cite{meraki_vlan_8021q}. Tại router, Extended ACL thực thi chính sách lọc gói tin giữa các vùng nhằm hạn chế thiết bị có mức độ tin cậy thấp truy cập trái phép vào các vùng cần bảo vệ: chặn toàn bộ kết nối từ \texttt{GUEST} (VLAN 30) sang \texttt{TRUSTED} (VLAN 10) và \texttt{CAMERA} (VLAN 20), đồng thời ngăn camera chủ động mở kết nối ngược vào mạng \texttt{TRUSTED}.
+
+Đối với camera kết nối không dây, AP phải được đấu vào cổng access thuộc VLAN 20 hoặc cấu hình ánh xạ SSID vào đúng VLAN 20. Nếu chỉ đặt tên mạng Wi-Fi riêng nhưng vẫn đưa thiết bị về cùng VLAN với người dùng nội bộ, hệ thống sẽ không đạt được mục tiêu cô lập lưu lượng.
+
+\subsubsection*{e) Phân tích quá trình chuyển tiếp gói tin giữa các VLAN}
+
+Xét trường hợp \texttt{PC0} gửi yêu cầu \texttt{ping} đến \texttt{Webcam IoT0} và camera gửi gói \texttt{ICMP echo-reply} về \texttt{PC0}. Quá trình chuyển tiếp gói tin được phân tích dựa trên mô hình mạng của nhóm ở Hình~\ref{fig:phan-vung-vlan}.
+
+\noindent\textbf{Bước 1. Webcam IoT0 tạo gói tin}\\[2pt]
+Thiết bị \texttt{Webcam IoT0} có địa chỉ IP \texttt{192.168.20.10/24}, trong khi \texttt{PC0} có địa chỉ IP \texttt{192.168.10.10/24}. Do hai thiết bị thuộc hai mạng con khác nhau, camera phải gửi gói tin thông qua gateway mặc định \texttt{192.168.20.1}. Camera sử dụng Giao thức phân giải địa chỉ (ARP) để xác định địa chỉ MAC của gateway nếu thông tin này chưa có trong bảng ARP.
+
+\noindent\textbf{Bước 2. Access Point0 tiếp nhận dữ liệu}\\[2pt]
+Thiết bị \texttt{Access Point0} tiếp nhận khung dữ liệu từ camera qua kết nối Wi-Fi và chuyển tiếp sang mạng Ethernet. Thiết bị hoạt động ở tầng liên kết dữ liệu, không thực hiện định tuyến IP giữa các mạng con.
+
+\noindent\textbf{Bước 3. Switch2 chuyển tiếp dữ liệu}\\[2pt]
+Thiết bị \texttt{Switch2} nhận khung Ethernet tại cổng \texttt{Fa0/2} thuộc VLAN 20. Khi chuyển tiếp khung dữ liệu qua cổng trunk \texttt{Gi0/1} đến router, switch bổ sung thẻ VLAN 20 theo chuẩn IEEE 802.1Q.
+
+\noindent\textbf{Bước 4. Router0 xử lý gói tin}\\[2pt]
+Thiết bị \texttt{Router0} tiếp nhận lưu lượng tại subinterface \texttt{Gi0/0.20} và thực hiện các chức năng:
+\begin{itemize}
+    \item Kiểm tra gói tin theo chính sách ACL \texttt{CAMERA\_IN}.
+    \item Cho phép gói \texttt{ICMP echo-reply} theo quy tắc đã cấu hình.
+    \item Tra cứu bảng định tuyến để xác định đường đi đến mạng \texttt{192.168.10.0/24}.
+    \item Giảm giá trị Thời gian tồn tại (TTL) của gói IP đi một đơn vị.
+    \item Đóng gói lại dữ liệu bằng khung Ethernet mới, gắn thẻ VLAN 10 và áp dụng chính sách QoS tại cổng \texttt{Gi0/1} theo chiều ra.
+\end{itemize}
+
+\noindent\textbf{Bước 5. Switch3 chuyển tiếp dữ liệu}\\[2pt]
+Thiết bị \texttt{Switch3} tiếp nhận khung Ethernet mang thẻ VLAN 10 từ router, tra cứu bảng địa chỉ MAC và chuyển tiếp khung đến cổng access kết nối với \texttt{PC0}. Thẻ VLAN 10 được loại bỏ trước khi gửi khung đến thiết bị đầu cuối.
+
+\noindent\textbf{Bước 6. PC0 tiếp nhận gói tin}\\[2pt]
+Thiết bị \texttt{PC0} nhận khung Ethernet, thực hiện quá trình mở gói dữ liệu qua các tầng giao thức và xử lý thông điệp \texttt{ICMP echo-reply}, hoàn thành quá trình kiểm tra kết nối bằng lệnh \texttt{ping}.
+
+Sự thay đổi thông tin của gói tin trước và sau khi đi qua \texttt{Router0} được tổng hợp trong Bảng~\ref{tab:thay-doi-goi-tin}.
+
+\begin{table}[H]
+\centering
+\caption{Bảng phân tích sự thay đổi thông tin gói tin}
+\label{tab:thay-doi-goi-tin}
+\fontsize{10pt}{14pt}\selectfont
+\begin{tabularx}{\textwidth}{|p{3.6cm}|p{5.2cm}|L|}
+\hline
+\textbf{Thông tin} & \textbf{Trước khi qua Router0} & \textbf{Sau khi qua Router0} \\ \hline
+IP nguồn & \texttt{192.168.20.10} & \texttt{192.168.20.10} \\ \hline
+IP đích & \texttt{192.168.10.10} & \texttt{192.168.10.10} \\ \hline
+MAC nguồn & MAC \texttt{Webcam IoT0} & MAC giao diện ra của \texttt{Router0} \\ \hline
+MAC đích & MAC giao diện gateway VLAN 20 & MAC \texttt{PC0} \\ \hline
+VLAN Tag trên trunk & VLAN 20 & VLAN 10 \\ \hline
+TTL & $T$ & $T - 1$ \\ \hline
+\end{tabularx}
+\end{table}
+
+Qua quá trình chuyển tiếp trên, có thể thấy địa chỉ IP nguồn và IP đích được giữ nguyên trong quá trình định tuyến nội bộ khi không sử dụng Dịch địa chỉ mạng (NAT). Trong khi đó, địa chỉ MAC nguồn, địa chỉ MAC đích và thông tin VLAN được xác định lại khi gói tin đi qua router. Switch và AP đảm nhiệm chức năng chuyển tiếp ở tầng liên kết dữ liệu, còn router thực hiện định tuyến ở tầng mạng, đồng thời áp dụng các chính sách ACL và QoS. Quá trình này cho thấy sự phối hợp giữa các cơ chế phân vùng mạng, định tuyến, kiểm soát truy cập và quản lý chất lượng dịch vụ trong hệ thống mạng camera gia đình.
+
+\subsubsection*{f) Giới hạn của giải pháp}
+
+VLAN giúp phân tách miền quảng bá và tạo điều kiện kiểm soát truy cập giữa các vùng mạng nhưng không làm tăng băng thông vật lý của đường truyền. Khi tổng lưu lượng vượt quá khả năng đáp ứng của liên kết, hiện tượng nghẽn mạng vẫn có thể xảy ra.
+
+Bên cạnh đó, giải pháp còn một số giới hạn:
+\begin{itemize}
+    \item Các camera trong cùng VLAN vẫn có thể giao tiếp trực tiếp với nhau nếu không có cơ chế cô lập bổ sung.
+    \item Các thiết bị trong cùng mạng con có thể trao đổi dữ liệu ở tầng liên kết mà không đi qua bộ lọc của router.
+    \item Extended ACL hoạt động theo cơ chế lọc phi trạng thái, không thay thế hoàn toàn được tường lửa theo dõi trạng thái.
+\end{itemize}
+
+Do đó, cần kết hợp VLAN với QoS và các chính sách kiểm soát truy cập phù hợp để đáp ứng yêu cầu về hiệu năng và bảo mật.
+
+\subsection{Quản lý chất lượng dịch vụ --- QoS}
+\label{subsec:quan-ly-chat-luong-dich-vu-qos}
+
+\subsubsection*{a) Mục tiêu và vị trí áp dụng QoS}
+
+QoS là tập hợp các kỹ thuật điều phối tài nguyên đường truyền nhằm bảo đảm độ trễ thấp, hạn chế jitter và giảm mất gói cho các luồng dữ liệu quan trọng khi mạng xảy ra tranh chấp băng thông~\cite{rfc2475, rfc4594}. Nguyên tắc cốt lõi khi triển khai QoS là đặt chính sách đúng tại cổng ra có nguy cơ phát sinh nghẽn cổ chai~\cite{rfc2475}.
+
+Trong kiến trúc mạng gia đình phân vùng theo VLAN, luồng giám sát từ camera ở VLAN 20 gửi tới thiết bị theo dõi ở VLAN 10 đều phải đi qua cổng ra của router nối về switch mạng tin cậy. Nếu người dùng ở VLAN 10 đồng thời tải dữ liệu lớn hoặc phát sinh lưu lượng nền, các gói tin camera có thể bị dồn hàng đợi và trễ hình. Do đó, trong mô hình đề xuất, chính sách QoS được áp dụng theo chiều ra tại cổng thích hợp trên đường lưu lượng từ router về switch phục vụ VLAN 10. Vị trí gắn chính sách cụ thể phụ thuộc vào cấu hình và khả năng hỗ trợ của thiết bị mô phỏng.
+
+\subsubsection*{b) Cơ chế phân loại và hàng đợi ưu tiên}
+
+Theo kiến trúc Dịch vụ phân biệt (DiffServ), các nút mạng phân loại lưu lượng thành từng lớp dịch vụ để áp dụng cơ chế xếp hàng và chuyển tiếp khác nhau~\cite{rfc2475, rfc4594}. Trên các hệ thống mạng doanh nghiệp lớn, gói tin thường được gắn nhãn ưu tiên Điểm mã dịch vụ phân biệt (DSCP) ngay từ đầu cuối; tuy nhiên, ở quy mô mạng gia đình với các thiết bị camera phổ thông không hỗ trợ đánh dấu DSCP đồng bộ, router trung tâm có thể nhận diện lưu lượng trực tiếp bằng Extended ACL dựa trên địa chỉ IP nguồn của camera~\cite{rfc4594}.
+
+Router sử dụng ACL để nhận diện các gói tin từ camera, sau đó đưa chúng vào một nhóm lưu lượng riêng bằng \texttt{class-map}. Khi xảy ra nghẽn mạng, QoS ưu tiên xử lý các gói tin thuộc nhóm này trước lưu lượng thông thường~\cite{rfc4594}. Cách cấu hình này giúp các gói tin từ camera được ưu tiên đẩy ra khỏi hàng đợi trước lưu lượng thông thường trong \texttt{class-default} để giữ độ trễ thấp.
+
+Xếp hàng công bằng có trọng số dựa trên lớp (CBWFQ) cho phép phân chia lưu lượng thành các lớp và phân bổ băng thông cho từng lớp khi xảy ra nghẽn mạng. Hàng đợi độ trễ thấp (LLQ) bổ sung hàng đợi ưu tiên nghiêm ngặt vào CBWFQ, cho phép lưu lượng nhạy cảm với độ trễ được phục vụ trước các lớp lưu lượng thông thường. Trong cơ chế LLQ thông thường trên Cisco IOS, bộ kiểm soát lưu lượng tích hợp giới hạn lưu lượng ưu tiên theo mức băng thông được cấu hình khi xảy ra nghẽn. Khi đường truyền không bị nghẽn, lớp ưu tiên có thể sử dụng phần băng thông còn trống nếu không có chính sách giới hạn riêng.
+
+\subsubsection*{c) Định hướng phân bổ tài nguyên và điều chỉnh tải video}
+
+Căn cứ vào vai trò của từng phân vùng, nhóm đề xuất cách xử lý lưu lượng trong Bảng~\ref{tab:phan-bo-tai-nguyen-qos}. Các mức ưu tiên trong bảng là phương án thiết kế, không phải kết quả đo thực nghiệm.
+
+\begin{table}[H]
+\centering
+\caption{Định hướng phân bổ tài nguyên cho các nhóm lưu lượng trong mạng gia đình}
+\label{tab:phan-bo-tai-nguyen-qos}
+\fontsize{10pt}{14pt}\selectfont
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{5.0cm}|L|}
+\hline
+\textbf{Nhóm lưu lượng} & \textbf{Đặc điểm lưu lượng} & \textbf{Chính sách xử lý đề xuất} \\ \hline
+\textbf{Lưu lượng từ Camera (VLAN 20 $\rightarrow$ VLAN 10)} & Truyền liên tục, nhạy cảm với độ trễ và mất gói khi giám sát trực tiếp & Nhận diện theo IP nguồn camera, đưa vào hàng đợi Strict Priority với mức băng thông giới hạn (ví dụ 30\% cổng ra) \\ \hline
+\textbf{Lưu lượng người dùng tin cậy (VLAN 10)} & Gồm truy cập web, hội thoại trực tuyến và truyền tải dữ liệu nội bộ & Xử lý trong hàng đợi mặc định (\texttt{class-default}), sử dụng phần băng thông còn lại của liên kết \\ \hline
+\textbf{Lưu lượng mạng khách (VLAN 30)} & Thiết bị vãng lai, mức độ ưu tiên thấp, chỉ truy cập dịch vụ bên ngoài & Không cấp ưu tiên; có thể giới hạn băng thông tối đa nếu cần tránh ảnh hưởng mạng chính \\ \hline
+\end{tabularx}
+\end{table}
+
+Cần lưu ý rằng QoS chỉ điều phối thứ tự phục vụ trên phần băng thông vật lý sẵn có; trong điều kiện mạng rỗi chưa có lưu lượng cạnh tranh, chính sách QoS chủ yếu xác nhận khả năng phân loại đúng gói tin chứ chưa tạo ra chênh lệch rõ rệt về độ trễ. Khi tổng tải video vượt quá năng lực đường truyền, cần kết hợp tối ưu ngay từ nguồn phát bằng cách chọn chuẩn nén phù hợp, điều chỉnh mức bitrate và tách riêng luồng chính cho giám sát nội bộ với luồng phụ khi xem từ xa~\cite{axis2024latency}.
 
 \section{Các giải pháp bảo mật và kiểm soát truy cập}
 \label{sec:giai-phap-bao-mat-kiem-soat}
 
-\subsection{Tường lửa và bộ lọc gói tin (Firewall / ACL)}
-\label{subsec:tuong-lua-va-acl}
+\subsection{Kiểm soát lưu lượng liên VLAN bằng Extended ACL}
+\label{subsec:kiem-soat-luu-luong-extended-acl}
 
-Tường lửa là thành phần phòng thủ trọng yếu đóng vai trò người gác cổng giữa các phân vùng mạng khác nhau và giữa mạng nội bộ với mạng Internet bên ngoài~\cite{kurose2021computer}. Trong kiến trúc mạng phân đoạn, tường lửa kiểm soát trạng thái (Stateful Inspection Firewall) được triển khai trên router biên để giám sát luồng lưu lượng di chuyển giữa các VLAN (Inter-VLAN routing).
+\subsubsection*{a) Vị trí đặt ACL và chiều kiểm tra gói tin}
 
-Nguyên lý hoạt động dựa trên danh sách kiểm soát truy cập (ACL -- Access Control List):
+Khi hệ thống đã tách thành ba vùng mạng độc lập (\texttt{TRUSTED}, \texttt{CAMERA}, \texttt{GUEST}), toàn bộ lưu lượng trao đổi giữa các VLAN đều phải định tuyến qua router trung tâm. Đây là điểm kiểm soát tập trung để áp dụng quy tắc lọc gói tin bằng tường lửa hoặc ACL~\cite{nist80041}. Trên router Cisco IOS, Standard ACL chỉ lọc theo địa chỉ IP nguồn nên không phân biệt được dịch vụ hay vùng đích; do đó, nhóm lựa chọn sử dụng Extended ACL để kiểm soát đồng thời địa chỉ IP nguồn, IP đích, giao thức và thông số cổng hoặc cờ điều khiển~\cite{weissman2021principles}.
+
+Về vị trí gắn chính sách, mỗi Extended ACL nên đặt theo chiều đi vào ngay tại subinterface của VLAN phát sinh lưu lượng (ví dụ gắn trên cổng con của VLAN 30 và VLAN 20)~\cite{weissman2021principles}. Cách đặt này giúp loại bỏ các gói tin vi phạm ngay khi vừa đi vào router trước khi thực hiện tra cứu bảng định tuyến. Các quy tắc trong ACL được đối chiếu tuần tự từ trên xuống dưới; gói tin khớp với dòng lệnh nào sẽ được xử lý ngay theo hành động của dòng đó, và mọi lưu lượng không khớp bất kỳ quy tắc nào phía trên sẽ bị chặn bởi quy tắc \texttt{implicit deny any} ở cuối danh sách~\cite{weissman2021principles}.
+
+\subsubsection*{b) Xử lý chiều phản hồi và giới hạn của lọc phi trạng thái}
+
+Khác với stateful firewall có bảng trạng thái phiên để tự động cho phép gói tin trả về, Extended ACL trên router hoạt động theo cơ chế lọc phi trạng thái, chỉ kiểm tra tiêu đề từng gói tin độc lập~\cite{weissman2021principles, nist80041}. Nếu đặt lệnh chặn toàn bộ lưu lượng từ VLAN 20 (\texttt{CAMERA}) sang VLAN 10 (\texttt{TRUSTED}), người dùng ở VLAN 10 sẽ không thể xem hình hoặc kiểm tra kết nối tới camera vì các gói tin phản hồi cũng bị chặn lại.
+
+Để khắc phục trong cấu hình ACL, cần đặt các quy tắc cho phép chiều phản hồi nằm phía trên quy tắc chặn tổng quát: cụ thể là cho phép gói \texttt{ICMP echo-reply} (phục vụ kiểm tra kết nối \texttt{ping}) và các gói TCP mang từ khóa \texttt{established} đi từ VLAN 20 về VLAN 10. Tuy nhiên, cần lưu ý một số giới hạn kỹ thuật của phương pháp này:
 \begin{itemize}
-    \item ACL bao gồm tập hợp các quy tắc (rules) được đánh giá theo thứ tự từ trên xuống dưới. Mỗi quy tắc chỉ định hành động cho phép (Permit) hoặc loại bỏ (Deny/Drop) đối với gói tin dựa trên bộ năm thông số (5-tuple): Địa chỉ IP nguồn, Địa chỉ IP đích, Cổng nguồn, Cổng đích và Giao thức truyền vận (TCP, UDP, ICMP).
-    \item \textbf{Nguyên tắc Mặc định Từ chối (Default Deny):} Đây là chuẩn mực vàng trong bảo mật mạng. Bất kỳ gói tin nào không khớp với các quy tắc cho phép tường minh đều sẽ bị hủy bỏ tự động tại cuối danh sách quy tắc.
-    \item \textbf{Theo dõi trạng thái kết nối:} Tường lửa lưu giữ bảng trạng thái phiên (State Table) để tự động cho phép các gói tin phản hồi của các kết nối hợp lệ do phía tin cậy chủ động khởi tạo mà không cần phải mở rộng cổng dịch vụ một cách tùy tiện.
+    \item Từ khóa \texttt{established} trong Cisco IOS chỉ kiểm tra sự xuất hiện của bit cờ ACK hoặc cờ thiết lập lại kết nối (RST) trong tiêu đề TCP chứ không xác minh trạng thái bắt tay ba bước thực sự; do đó, một thiết bị camera bị chiếm quyền vẫn có thể giả mạo gói TCP gắn cờ ACK để vượt qua bộ lọc nếu không có stateful firewall bổ sung~\cite{nist80041}.
+    \item Giao thức UDP không có cờ thiết lập phiên tương tự TCP, vì vậy nếu luồng video chạy qua RTP/UDP thì ACL phi trạng thái phải mở tường minh dải cổng UDP đích/nguồn tương ứng thay vì dùng cơ chế \texttt{established}.
+    \item Ở cuối ACL áp đặt trên cổng con VLAN 20, sau khi chặn lưu lượng đi vào VLAN 10, cần có quy tắc \texttt{permit ip any any} nếu muốn cho phép các lưu lượng hợp lệ khác ra ngoài phạm vi cấm mà không bị chặn nhầm bởi quy tắc ngầm định cuối danh sách~\cite{weissman2021principles}.
 \end{itemize}
 
-\subsection{Giao thức bảo mật không dây}
-\label{subsec:giao-thuc-bao-mat-khong-day}
+\subsubsection*{c) Ma trận chính sách truy cập giữa các vùng mạng}
 
-Hầu hết các thiết bị IoT gia đình giao tiếp thông qua sóng Wi-Fi, do đó chuẩn bảo mật vô tuyến là tuyến phòng thủ đầu tiên ngăn chặn sự tiếp cận của kẻ tấn công~\cite{wpa3spec2020}. Chuẩn bảo mật WPA2-PSK (Pre-Shared Key) vốn phổ biến trong suốt hai thập kỷ qua đã bộc lộ những điểm yếu chí mạng:
+Ma trận chính sách kiểm soát truy cập giữa các vùng mạng được tổng hợp trong Bảng~\ref{tab:ma-tran-chinh-sach-acl}.
+
+\begin{table}[H]
+\centering
+\caption{Ma trận chính sách kiểm soát truy cập giữa các vùng mạng}
+\label{tab:ma-tran-chinh-sach-acl}
+\fontsize{10pt}{14pt}\selectfont
+\begin{tabularx}{\textwidth}{|p{3.6cm}|p{3.9cm}|L|}
+\hline
+\textbf{Luồng lưu lượng (Nguồn $\rightarrow$ Đích)} & \textbf{Hành động} & \textbf{Quy tắc thực thi trên Router} \\ \hline
+\textbf{GUEST (VLAN 30) $\rightarrow$ TRUSTED (VLAN 10)} & Từ chối toàn bộ & Chặn mọi gói tin IP từ \texttt{192.168.30.0/24} tới \texttt{192.168.10.0/24} tại chiều vào cổng con VLAN 30 \\ \hline
+\textbf{GUEST (VLAN 30) $\rightarrow$ CAMERA (VLAN 20)} & Từ chối toàn bộ & Chặn mọi gói tin IP từ \texttt{192.168.30.0/24} tới \texttt{192.168.20.0/24} tại chiều vào cổng con VLAN 30 \\ \hline
+\textbf{CAMERA (VLAN 20) $\rightarrow$ TRUSTED (VLAN 10)} & Hạn chế kết nối khởi tạo mới; cho phép các gói phản hồi theo quy tắc ACL & Cho phép \texttt{ICMP echo-reply} và \texttt{TCP established} từ \texttt{192.168.20.0/24} về \texttt{192.168.10.0/24}; chặn toàn bộ lưu lượng IP còn lại vào VLAN 10 \\ \hline
+\textbf{TRUSTED (VLAN 10) $\rightarrow$ CAMERA (VLAN 20)} & Cho phép & Cho phép thiết bị người dùng và quản trị chủ động truy cập xem hình, kiểm tra \texttt{ping} và cấu hình camera \\ \hline
+\textbf{GUEST (VLAN 30) $\rightarrow$ Internet / Ngoài LAN} & Cho phép & Cho phép lưu lượng không thuộc hai dải mạng nội bộ trên đi ra ngoài qua quy tắc \texttt{permit} cuối danh sách \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsubsection*{d) Tiêu chí kiểm thử chính sách}
+
+Sau khi cấu hình ACL lên router, kiểm tra hoạt động của ACL qua bốn kịch bản kiểm tra bộ đếm ACL:
 \begin{itemize}
-    \item Nguy cơ tấn công dò mật khẩu ngoại tuyến (Offline Dictionary Attack): Kẻ tấn công có thể bắt gói tin trong quá trình bắt tay 4 bước (4-Way Handshake) giữa máy trạm và AP, sau đó thực hiện dò vét mật khẩu bằng máy tính cấu hình cao mà không cần duy trì kết nối với mạng mục tiêu.
-    \item Nguy cơ tấn công cài đặt lại khóa (KRACK -- Key Reinstallation Attacks): Khai thác lỗ hổng trong quá trình trao đổi khóa để giải mã lưu lượng không dây.
+    \item Thiết bị trong vùng \texttt{TRUSTED} gửi yêu cầu \texttt{ping} tới camera ở vùng \texttt{CAMERA} và nhận được phản hồi. Việc truy cập video thực tế cần được kiểm tra riêng khi thiết bị và môi trường triển khai hỗ trợ.
+    \item Thiết bị nằm trong vùng \texttt{CAMERA} không nhận được phản hồi \texttt{ping} thành công khi chủ động gửi yêu cầu sang vùng \texttt{TRUSTED}; đối chiếu kết quả với bộ đếm ACL.
+    \item Thiết bị khách ở vùng \texttt{GUEST} bị chặn hoàn toàn khi truy cập sang cả vùng \texttt{TRUSTED} lẫn vùng \texttt{CAMERA}.
+    \item Bộ đếm của các dòng lệnh \texttt{permit} và \texttt{deny} liên quan trên router tăng tương ứng với lưu lượng kiểm thử khớp quy tắc.
 \end{itemize}
 
-Để giải quyết các rủi ro trên, chuẩn bảo mật WPA3 (Wi-Fi Protected Access 3) đã được tổ chức Wi-Fi Alliance chuẩn hóa với các cải tiến đột phá~\cite{wpa3spec2020}:
-\begin{itemize}
-    \item \textbf{Giao thức SAE (Simultaneous Authentication of Equals):} Thay thế cơ chế bắt tay 4 bước cũ bằng thuật toán trao đổi khóa Dragonfly. Giao thức này vô hiệu hóa hoàn toàn phương thức tấn công từ điển ngoại tuyến, kẻ tấn công chỉ có thể thử từng mật khẩu trực tiếp trên thiết bị phát sóng, giúp hệ thống dễ dàng phát hiện và khóa địa chỉ truy vấn bất thường.
-    \item \textbf{Bảo mật chuyển tiếp (Forward Secrecy):} Ngay cả khi mật khẩu Wi-Fi bị lộ trong tương lai, kẻ tấn công cũng không thể giải mã các phiên truyền thông dữ liệu đã được ghi lại trong quá khứ.
-    \item \textbf{Bảo vệ khung quản lý (PMF -- Protected Management Frames):} Ngăn chặn các cuộc tấn công ngắt kết nối giả mạo (Deauthentication Attack), bảo đảm kết nối của camera và cảm biến luôn liên tục và tin cậy.
-\end{itemize}
+\subsection{Gia cố bảo mật cho thiết bị camera và kết nối không dây}
+\label{subsec:gia-co-bao-mat-camera}
+
+\subsubsection*{a) Bảo mật kết nối Wi-Fi cho camera không dây}
+
+Camera kết nối không dây cần cấu hình chuẩn mã hóa Wi-Fi Protected Access 2 (WPA2)-Personal sử dụng Chuẩn mã hóa nâng cao với Giao thức mã xác thực thông điệp chuỗi khối đếm (AES/CCMP) hoặc WPA3-Personal (nếu cả camera và AP đều hỗ trợ) nhằm bảo vệ dữ liệu truyền qua mạng không dây và hạn chế nguy cơ truy cập trái phép~\cite{weissman2021principles, aosp_wpa3}. Về tổ chức mạng, SSID dành cho camera phải được ánh xạ trực tiếp vào VLAN 20 trên AP thay vì dùng chung VLAN với mạng Wi-Fi sinh hoạt của gia đình. Đồng thời, mật khẩu kết nối Wi-Fi và mật khẩu tài khoản quản trị camera cần được thiết lập tách biệt.
+
+\subsubsection*{b) Quản lý tài khoản và tắt dịch vụ không cần thiết}
+
+Theo NISTIR 8259A, kiểm soát truy cập vào các giao diện kết nối và cập nhật phần mềm an toàn là những yêu cầu bảo mật cơ bản đối với thiết bị IoT~\cite{nistir8259a}.
+
+Trước khi đưa thiết bị vào vận hành, cần thực hiện bốn bước gia cố trực tiếp:
+\begin{enumerate}
+    \item[\textbf{Bước 1.}] Thay đổi ngay mật khẩu mặc định của nhà sản xuất sang mật khẩu đủ độ phức tạp, riêng biệt cho từng camera và đầu ghi~\cite{weissman2021principles}.
+    \item[\textbf{Bước 2.}] Phân tách tài khoản chỉ có quyền xem hình trực tiếp cho các thành viên trong gia đình với tài khoản quản trị được phép thay đổi cấu hình~\cite{weissman2021principles}.
+    \item[\textbf{Bước 3.}] Rà soát và tắt toàn bộ cổng dịch vụ không dùng tới (như Telnet, Cắm và chạy vạn năng (UPnP) hoặc tính năng P2P đám mây nếu chỉ giám sát nội bộ) để thu hẹp bề mặt tấn công~\cite{nistir8259a}.
+    \item[\textbf{Bước 4.}] Cập nhật firmware từ trang hỗ trợ chính thức của nhà sản xuất và sao lưu tệp cấu hình trước khi nâng cấp~\cite{nistir8259a}.
+\end{enumerate}
+
+\subsubsection*{c) Bảo vệ kênh quản trị và truy cập từ xa}
+
+Khi truy cập giao diện cấu hình camera qua trình duyệt web, cần kích hoạt giao thức HTTPS (sử dụng mã hóa TLS) để tránh lộ thông tin đăng nhập dạng văn bản rõ trên đường truyền. Tuy nhiên, HTTPS chỉ bảo vệ trang quản trị web chứ không tự động mã hóa luồng truyền tải video RTSP; nếu hệ thống yêu cầu bảo mật cao cho nội dung hình ảnh, cần kiểm tra khả năng hỗ trợ giao thức truyền tải có mã hóa như Giao thức RTSP bảo mật (RTSPS) hoặc Giao thức RTP bảo mật (SRTP). Đối với nhu cầu giám sát từ bên ngoài, không nên mở Port Forwarding trực tiếp từ Internet vào camera mà nên thiết lập kênh VPN về router gia đình, sau đó áp dụng phân quyền truy cập tương tự người dùng nội bộ.
+
+\subsubsection*{d) Theo dõi nhật ký và giám sát sự cố}
+
+Ở quy mô gia đình, thay vì triển khai các Hệ thống phát hiện xâm nhập / Hệ thống ngăn chặn xâm nhập (IDS/IPS) chuyên dụng phức tạp, giải pháp phù hợp là tận dụng nhật ký sự kiện và bộ đếm quy tắc ACL sẵn có trên router, switch và NVR~\cite{weissman2021principles}. Việc lưu vết lịch sử đăng nhập, thay đổi cấu hình hoặc mất kết nối giúp phát hiện sớm dấu hiệu truy cập bất thường và khoanh vùng nguyên nhân sự cố nhanh chóng.
+
+\section{Tổng kết chương}
+\label{sec:tong-ket-chuong-1}
+
+Qua tìm hiểu đặc điểm của hệ thống camera gia đình, nhóm nhận thấy hai vấn đề chính cần giải quyết là bảo mật mạng nội bộ và hiệu năng truyền dữ liệu. Nhóm lựa chọn VLAN để phân vùng mạng, ACL để kiểm soát truy cập giữa các vùng và QoS để ưu tiên lưu lượng camera. Các giải pháp VLAN, ACL và QoS sẽ được triển khai và kiểm thử trên Cisco Packet Tracer ở Chương 2. Trong phạm vi mô phỏng, nhóm tập trung vào kiểm tra kết nối, bộ đếm ACL và khả năng phân loại lưu lượng theo địa chỉ IP nguồn của hai camera. Do chưa tạo được luồng video thực tế, kết quả mô phỏng không được dùng để khẳng định chất lượng hình ảnh hay mức giảm độ trễ video. Các hạng mục đánh giá trong bước triển khai mô hình được tóm tắt trong Bảng~\ref{tab:hang-muc-danh-gia-ch1}.
+
+\begin{table}[H]
+\centering
+\caption{Các hạng mục đánh giá trong bước triển khai mô hình}
+\label{tab:hang-muc-danh-gia-ch1}
+\fontsize{10pt}{14pt}\selectfont
+\begin{tabularx}{\textwidth}{|p{4.0cm}|L|}
+\hline
+\textbf{Hạng mục} & \textbf{Nội dung kiểm tra} \\ \hline
+\textbf{Phân vùng và địa chỉ} & Thiết bị thuộc đúng VLAN 10, 20, 30; cổng access, đường trunk 802.1Q và định tuyến subinterface hoạt động đúng thiết kế \\ \hline
+\textbf{Kiểm soát truy cập} & ACL chặn đúng lưu lượng trái phép từ vùng \texttt{GUEST} và kết nối khởi tạo từ \texttt{CAMERA}; bộ đếm \texttt{match} ghi nhận chính xác \\ \hline
+\textbf{Hiệu năng và QoS} & Kiểm tra khả năng nhận diện lưu lượng theo IP nguồn của hai camera và hoạt động của chính sách QoS; so sánh độ trễ và mất gói nếu tạo được lưu lượng cạnh tranh phù hợp \\ \hline
+\textbf{Bảo mật vận hành} & Đề xuất mã hóa Wi-Fi (WPA2/WPA3), tách mật khẩu quản trị và vô hiệu hóa dịch vụ thừa khi triển khai thực tế \\ \hline
+\end{tabularx}
+\end{table}
