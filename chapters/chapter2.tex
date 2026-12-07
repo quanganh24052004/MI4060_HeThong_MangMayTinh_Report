@@ -6,305 +6,428 @@
 \label{chap:thiet-ke-cai-dat-danh-gia}
 
 \section{Khảo sát thực tế và phân tích đặc tả bài toán}
-\label{sec:khao-sat-thuc-te-dac-ta}
+\label{sec:khao-sat-dac-ta}
 
-\subsection{Khảo sát hệ thống thực tế}
-\label{subsec:khao-sat-he-thong}
+\subsection{Khảo sát thực trạng sử dụng camera giám sát trong hộ gia đình}
+\label{subsec:khao-sat-thuc-trang}
 
-Nhằm xây dựng một mô hình mạng phù hợp với điều kiện sinh hoạt thực tế của các hộ gia đình đô thị hiện nay, nhóm nghiên cứu đã tiến hành khảo sát cơ cấu thiết bị mạng và hành vi tiêu thụ băng thông tại một căn hộ gia đình tiêu biểu (quy mô từ 4 đến 5 thành viên). Kết quả thống kê về chủng loại thiết bị, giao thức truyền thông và đặc tính lưu lượng được tổng hợp chi tiết trong Bảng~\ref{tab:khao-sat-thiet-bi}.
+Để đánh giá nhu cầu sử dụng camera giám sát tại Việt Nam, nhóm tổng hợp số liệu từ các khảo sát người dùng, báo cáo thị trường và tài liệu kỹ thuật đã công bố. Nội dung khảo sát tập trung vào quy mô sử dụng camera, các hình thức kết nối phổ biến, nhu cầu truy cập hình ảnh và những vấn đề liên quan đến an toàn thông tin.
+
+Do không thực hiện điều tra trực tiếp tại các hộ gia đình, nhóm sử dụng dữ liệu thứ cấp để phân tích thực trạng. Các số liệu được xem xét theo phạm vi công bố của từng nguồn, sau đó làm cơ sở xác định yêu cầu thiết kế cho mô hình mạng camera gia đình.
+
+\subsubsection*{a) Nguồn dữ liệu và phạm vi khảo sát}
+
+Trong tháng 5/2024, Q\&Me thực hiện một khảo sát với 500 hộ gia đình tại Việt Nam đang sử dụng camera an ninh, được Báo Thanh Niên công bố lại vào tháng 8/2024~\cite{thanhnien2024qme}.
+
+Các số liệu về quy mô thị trường được đối chiếu với ý kiến của đại diện Công ty Pavana tại tọa đàm về tiêu chuẩn an toàn thông tin cho camera, được VietnamNet đăng tải năm 2024~\cite{vietnamnet2024quychuan}, và thống kê nhập khẩu của Tổng cục Hải quan được Bộ Thông tin và Truyền thông dẫn lại~\cite{vnexpress2024camera}. Dữ liệu về an toàn thông tin lấy từ công bố của Bộ và các văn bản quy chuẩn~\cite{mic2024camera, mic2024qd724}. Nhu cầu truyền video được tham khảo từ tài liệu kỹ thuật của doanh nghiệp Việt Nam và nghiên cứu của trường đại học trong nước~\cite{fpttelecom_bitrate, nguyentoanthang2023}. Các nguồn dữ liệu khảo sát và phạm vi sử dụng được tổng hợp trong Bảng~\ref{tab:nguon-du-lieu-khao-sat}.
 
 \begin{table}[H]
 \centering
-\caption{Thống kê khảo sát thiết bị và lưu lượng mạng trong hộ gia đình}
-\label{tab:khao-sat-thiet-bi}
-\fontsize{10pt}{14pt}\selectfont
-\begin{tabularx}{\textwidth}{|p{2.3cm}|p{3.2cm}|c|p{2.8cm}|L|}
+\caption{Nguồn dữ liệu khảo sát và phạm vi sử dụng}
+\label{tab:nguon-du-lieu-khao-sat}
+\fontsize{9.5pt}{13pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}p{5.5cm}|L|}
 \hline
-\textbf{Nhóm thiết bị} & \textbf{Thiết bị cụ thể} & \textbf{SL} & \textbf{Giao thức/Chuẩn} & \textbf{Nhu cầu băng thông} \\ \hline
-\multirow{3}{2.3cm}{Thiết bị cá nhân} & Máy tính cá nhân & 2 -- 3 & Wi-Fi (5 GHz) / LAN & Biến thiên, 10 -- 100 Mbps \\ \cline{2-5} 
- & Điện thoại, Tablet & 4 -- 5 & Wi-Fi (5 GHz / 2.4 GHz) & 5 -- 30 Mbps \\ \cline{2-5} 
- & Thiết bị lưu trữ NAS & 1 & Ethernet Gigabit & 50 -- 500 Mbps (nội bộ) \\ \hline
-\multirow{4}{2.3cm}{Thiết bị IoT} & Camera an ninh IP & 3 -- 4 & Wi-Fi (2.4 GHz) / RTSP & 3 -- 6 Mbps (liên tục/cam) \\ \cline{2-5} 
- & Smart TV, Box & 1 -- 2 & Wi-Fi (5 GHz) / LAN & 15 -- 40 Mbps (4K stream) \\ \cline{2-5} 
- & Loa, Robot hút bụi & 2 & Wi-Fi (2.4 GHz) / MQTT & Dưới 1 Mbps, ngắt quãng \\ \cline{2-5} 
- & Cảm biến, công tắc & 6 -- 10 & Zigbee / Wi-Fi & Rất thấp ($<$ 50 Kbps) \\ \hline
-Khách vãng lai & Thiết bị di động khách & 2 -- 4 & Wi-Fi (2.4 / 5 GHz) & Biến thiên, Best-effort \\ \hline
+\textbf{Nguồn công bố} & \textbf{Số liệu/thông tin có thể sử dụng} & \textbf{Giới hạn cần lưu ý} \\ \hline
+Q\&Me (5/2024), dẫn lại tại~\cite{thanhnien2024qme} & 500 hộ gia đình Việt Nam đang dùng camera an ninh; nhận thức và tiêu chí lựa chọn & Không đại diện cho toàn bộ hộ gia đình; không công bố số camera bình quân/hộ \\ \hline
+Pavana, công bố tại~\cite{vietnamnet2024quychuan} & Ước tính camera gia đình chiếm 60\% số lượng sản phẩm trên thị trường camera Việt Nam & Ước tính từ doanh nghiệp; không phải điều tra hộ dân theo mẫu \\ \hline
+Bộ Thông tin và Truyền thông / Hải quan, tại~\cite{vnexpress2024camera} & Hơn 16 triệu camera giám sát nhập khẩu trong 5 năm được thống kê & Tính cho thị trường camera nói chung; không chỉ hộ gia đình \\ \hline
+Bộ Thông tin và Truyền thông, tại~\cite{mic2024camera, mic2024qd724} & Công bố số camera có nguy cơ lộ dữ liệu, lỗ hổng; quy chuẩn an toàn thông tin & Số liệu về nguy cơ trên hệ thống camera, không phải tỷ lệ camera của hộ dân \\ \hline
 \end{tabularx}
+\vspace{4pt}
+{\footnotesize\textit{Nguồn: Tổng hợp từ các tài liệu~\cite{thanhnien2024qme, vietnamnet2024quychuan, vnexpress2024camera, mic2024camera, mic2024qd724}.}}
 \end{table}
 
-Qua Bảng~\ref{tab:khao-sat-thiet-bi}, có thể nhận thấy lưu lượng truyền tải từ các camera an ninh IP chiếm một tỷ trọng đáng kể và mang tính chất liên tục 24/7. Các luồng video chất lượng cao được truyền tải đồng thời về đầu ghi hình NAS hoặc máy chủ đám mây, gây áp lực trực tiếp lên băng thông của điểm truy cập không dây cũng như bộ chuyển mạch nội bộ.
+\subsubsection*{b) Quy mô và chủng loại camera tại Việt Nam}
 
-\subsection{Phân tích rủi ro và yêu cầu kỹ thuật}
-\label{subsec:phan-tich-rui-ro-yeu-cau}
+Theo số liệu được Bộ Thông tin và Truyền thông dẫn từ Tổng cục Hải quan trong năm 2024, trên 16 triệu thiết bị camera giám sát đã được nhập khẩu vào Việt Nam trong khoảng 5 năm trước thời điểm công bố, tương đương trung bình trên 3,2 triệu thiết bị mỗi năm~\cite{vnexpress2024camera}. Cũng tại tọa đàm năm 2024, đại diện Pavana ước tính riêng camera phục vụ gia đình chiếm khoảng 48\% doanh thu và 60\% về số lượng trong thị trường camera Việt Nam~\cite{vietnamnet2024quychuan}.
 
-Từ kết quả khảo sát thực tế, việc duy trì cấu trúc mạng phẳng truyền thống dẫn đến những điểm yếu kỹ thuật rõ rệt:
-\begin{itemize}
-    \item \textbf{Điểm yếu về mặt hiệu năng:} Khi các thành viên trong gia đình sử dụng mạng để tải các tệp tin lớn, chơi trò chơi trực tuyến hoặc xem video chuẩn 4K, lưu lượng cạnh tranh không được kiểm soát khiến luồng video của camera giám sát bị suy hao băng thông, dẫn đến độ trễ tăng cao, hiện tượng đứng hình và rớt khung hình nghiêm trọng.
-    \item \textbf{Điểm yếu về mặt an ninh:} Thiết bị của khách truy cập vãng lai và các camera an ninh xuất xứ không rõ nguồn gốc đều có thể trực tiếp phát hiện sự hiện diện của máy tính cá nhân và thiết bị lưu trữ NAS qua giao thức ARP. Nếu camera an ninh bị cài mã độc, kẻ tấn công hoàn toàn có thể lắng nghe lưu lượng và tiến hành tấn công xâm nhập vào vùng lưu trữ dữ liệu riêng tư của gia đình.
-\end{itemize}
+Đối với chủng loại, camera có thể phân theo vị trí sử dụng (trong nhà, ngoài trời), cách kết nối (Wi-Fi, Ethernet/PoE) và phương thức lưu trữ (thẻ nhớ, thiết bị ghi hình nội bộ, dịch vụ đám mây). Thực tế triển khai tại Việt Nam có cả camera Wi-Fi dân dụng và các hệ thống camera IP dùng mạng có dây. Tại tọa đàm do VietnamNet ghi nhận, đại diện Viettel Telecom cho biết dịch vụ Home Camera được cung cấp gắn với đường truyền cáp quang đến hộ gia đình (FTTH) và phần lớn người dùng khai thác qua điện thoại hoặc máy tính bảng~\cite{vietnamnet2024quychuan}.
 
-Để giải quyết triệt để các bất cập trên, hệ thống mạng mới cần đáp ứng các yêu cầu kỹ thuật cụ thể sau:
-\begin{enumerate}
-    \item \textbf{Yêu cầu phân vùng và cô lập:}
-    \begin{itemize}
-        \item Phân tách ranh giới logic tuyệt đối giữa mạng thiết bị cá nhân nhạy cảm, mạng thiết bị IoT/camera và mạng khách.
-        \item Thiết bị trong mạng khách và mạng IoT tuyệt đối không thể chủ động khởi tạo phiên kết nối vào mạng thiết bị cá nhân.
-        \item Thiết bị trong mạng khách không được phép giao tiếp ngang hàng (Client Isolation).
-    \end{itemize}
-    \item \textbf{Yêu cầu chất lượng dịch vụ (QoS):}
-    \begin{itemize}
-        \item Đảm bảo băng thông tối thiểu $15\text{ Mbps}$ dự phòng riêng cho hệ thống camera giám sát.
-        \item Duy trì thời gian khứ hồi (RTT) nội bộ dưới $20\text{ ms}$ và tỷ lệ mất gói tin dưới $0.5\%$ ngay cả khi đường truyền tải nền bị bão hòa.
-    \end{itemize}
-    \item \textbf{Yêu cầu an toàn thông tin:}
-    \begin{itemize}
-        \item Áp dụng nguyên tắc mặc định từ chối trên router biên cho toàn bộ luồng lưu lượng liên VLAN.
-        \item Vô hiệu hóa tính năng UPnP trên router để ngăn chặn camera tự ý mở cổng chuyển tiếp ra Internet.
-        \item Áp dụng chuẩn bảo mật WPA3 cho mạng không dây.
-    \end{itemize}
-\end{enumerate}
+\subsubsection*{c) Hành vi sử dụng và nhu cầu khai thác hình ảnh}
+
+Khác với các thiết bị chỉ gửi dữ liệu khi có thao tác, camera mạng có thể tạo luồng dữ liệu kéo dài trong quá trình giám sát, ghi hình hoặc xem trực tiếp. Theo VietnamNet, nhu cầu sử dụng camera gia đình đã mở rộng từ quan sát thông thường sang xem hình ảnh trên thiết bị di động, phát hiện sự kiện và quản lý từ xa~\cite{vietnamnet2024quychuan}. Khảo sát Q\&Me tháng 5/2024 cho thấy yếu tố an toàn, bảo mật là một tiêu chí được người dùng camera quan tâm khi lựa chọn sản phẩm~\cite{thanhnien2024qme}. Các nhận định này phản ánh nhu cầu dịch vụ, không phải tần suất xem camera hay thời lượng truyền video trung bình; những chỉ số đó chưa được các nguồn trên công bố để có thể lượng hóa.
+
+Với chức năng ghi hình, điểm cần xem xét đối với hệ thống mạng là hướng truyền dữ liệu: video gửi tới đầu ghi cùng mạng nội bộ tạo tải trên LAN; video tải lên dịch vụ đám mây hoặc xem qua Internet sử dụng thêm đường truyền ra ngoài. Nhiều người dùng truy cập trực tiếp cùng lúc hoặc chất lượng video tăng có thể làm tổng lưu lượng thay đổi. Việc xác định chính xác lưu lượng sử dụng tại một hộ cụ thể vì vậy cần căn cứ trên bitrate của thiết bị và số luồng đang hoạt động, không suy đoán từ riêng số camera được lắp.
+
+\subsubsection*{d) Yêu cầu băng thông được công bố trong tài liệu kỹ thuật tại Việt Nam}
+
+Tài liệu hướng dẫn của FPT Telecom công bố mức bitrate thường gặp khoảng 2.048~Kbps đối với camera 720p và 4.096~Kbps đối với camera 1080p~\cite{fpttelecom_bitrate}. Các yếu tố như chuẩn mã hóa H.264/H.265, tốc độ khung hình, mức chuyển động trong cảnh và cấu hình luồng chính/luồng phụ có thể làm tốc độ dữ liệu thay đổi. Do đó, khi thiết kế mạng phải kiểm tra thông số camera thực tế, thay vì áp dụng một giá trị cố định cho mọi trường hợp. Thông số tham khảo được trình bày trong Bảng~\ref{tab:thong-so-bitrate-fpt}.
+
+\begin{table}[H]
+\centering
+\caption{Thông số bitrate tham khảo do FPT Telecom công bố}
+\label{tab:thong-so-bitrate-fpt}
+\fontsize{9.5pt}{13pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{6.0cm}|L|}
+\hline
+\textbf{Độ phân giải} & \textbf{Bitrate tham khảo} & \textbf{Bản chất số liệu} \\ \hline
+720p & Khoảng 2.048~Kbps (xấp xỉ 2~Mbps) & Thông số kỹ thuật dùng để tham khảo \\ \hline
+1080p (Full HD) & Khoảng 4.096~Kbps (xấp xỉ 4~Mbps) & Thông số kỹ thuật dùng để tham khảo \\ \hline
+\end{tabularx}
+\vspace{4pt}
+{\footnotesize\textit{Nguồn: FPT Telecom~\cite{fpttelecom_bitrate}. Không coi các giá trị này là kết quả đo tại hộ gia đình.}}
+\end{table}
+
+Một nghiên cứu do nhóm tác giả Trường Đại học Công nghệ Thông tin và Truyền thông, Đại học Thái Nguyên công bố năm 2023 đã đánh giá độ trễ video truyền qua các giao thức Real-Time Messaging Protocol (RTMP), RTSP, HTTP Live Streaming (HLS) và Dynamic Adaptive Streaming over HTTP (DASH) trong hệ thống quan trắc bằng hình ảnh~\cite{nguyentoanthang2023}. Nghiên cứu ghi nhận RTMP và RTSP có độ trễ truyền video tổng thể thấp hơn nhóm HLS và DASH; kết quả gắn với cấu hình và môi trường thí nghiệm của nghiên cứu.
+
+\subsection{Phân tích rủi ro và xác định yêu cầu kỹ thuật}
+\label{subsec:phan-tich-rui-ro}
+
+Từ các tài liệu tại Mục~\ref{subsec:khao-sat-thuc-trang} có thể nhận thấy hai nhóm vấn đề chính của hệ thống camera gia đình là hiệu năng truyền video và bảo vệ dữ liệu hình ảnh. Trong mạng gia đình sử dụng chung thiết bị định tuyến hoặc AP Wi-Fi, lưu lượng camera phải cạnh tranh tài nguyên với những thiết bị khác. Đồng thời, do camera thường hoạt động liên tục và có chức năng truy cập từ xa, các điểm yếu về mật khẩu, giao diện quản trị hoặc cập nhật firmware có thể dẫn tới nguy cơ xâm nhập trái phép.
+
+\subsubsection*{a) Rủi ro về hiệu năng}
+
+Nghẽn băng thông xảy ra khi tổng tốc độ dữ liệu từ các luồng camera vượt khả năng đáp ứng của một liên kết chung, đặc biệt tại Wi-Fi, cổng uplink hoặc đường truyền tải lên Internet. Hệ quả có thể là tăng thời gian chờ, rớt gói, mất tính liên tục của hình ảnh và phản hồi chậm khi người dùng điều khiển camera từ xa. Băng thông cần được tính riêng cho lưu lượng LAN và lưu lượng Internet; không thể lấy tốc độ gói cước Internet làm đại diện cho mọi liên kết nội bộ.
+
+Độ trễ cũng cần được đo đúng đại lượng. Thời gian \texttt{ping} phản ánh độ trễ trao đổi gói IP giữa hai thiết bị, còn độ trễ quan sát hình ảnh gồm thêm mã hóa tại camera, bộ đệm truyền phát, giải mã và hiển thị. Nghiên cứu của Đại học Thái Nguyên~\cite{nguyentoanthang2023} cho thấy ngay cả trong một hệ thống truyền video đã hoạt động, việc thay đổi giao thức có thể tạo ra khác biệt về độ trễ đầu-cuối. Vì vậy, chỉ kiểm tra \texttt{ping} thành công chưa đủ để kết luận camera phát video ổn định.
+
+\subsubsection*{b) Rủi ro an toàn thông tin và cơ sở pháp lý trong nước}
+
+Theo thông tin công bố trên cổng Bộ Thông tin và Truyền thông, hệ thống giám sát của Bộ đã phát hiện hơn 800.000 camera tại Việt Nam có hình ảnh đang bị chia sẻ công khai trên Internet; trong tập này, khoảng 360.000 camera (45\%) có điểm yếu hoặc lỗ hổng dễ bị khai thác, chiếm quyền điều khiển~\cite{mic2024camera}. Tỷ lệ 45\% chỉ áp dụng cho nhóm hơn 800.000 camera nói trên, không phải tỷ lệ camera dễ bị tấn công trên toàn quốc. Cũng theo Bộ, trong năm 2021 có trung bình 48.690 địa chỉ IP liên quan trực tiếp đến mã độc từ camera giám sát trong các mạng botnet được ghi nhận~\cite{mic2024camera}. Đây là những bằng chứng trong nước cho thấy yêu cầu bảo vệ camera không chỉ mang tính lý thuyết.
+
+Đối với thiết bị camera kết nối mạng, các nguy cơ điển hình gồm sử dụng mật khẩu yếu, cho phép truy cập giao diện quản trị ngoài phạm vi cần thiết, không cập nhật firmware và để camera cùng mạng với máy tính cá nhân. Khi một camera bị chiếm quyền điều khiển, rủi ro không dừng ở việc lộ hình ảnh mà còn có khả năng phát sinh truy cập trái phép tới các hệ thống khác trong LAN. Cơ chế cách ly bằng VLAN và quy tắc kiểm soát liên vùng bằng ACL là các biện pháp ở cấp mạng giúp hạn chế phạm vi di chuyển của lưu lượng không mong muốn. Bảng~\ref{tab:rui-ro-tac-dong} tổng hợp các rủi ro và hướng kiểm soát kỹ thuật tương ứng.
+
+\begin{table}[H]
+\centering
+\caption{Rủi ro và tác động đối với mạng camera gia đình}
+\label{tab:rui-ro-tac-dong}
+\fontsize{9.5pt}{13pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{5.2cm}|L|}
+\hline
+\textbf{Rủi ro} & \textbf{Biểu hiện/tác động có thể xảy ra} & \textbf{Hướng kiểm soát kỹ thuật} \\ \hline
+Thiếu băng thông tại liên kết chung & Hình ảnh chậm, ngắt quãng khi nhiều luồng hoạt động & Thống kê bitrate từng luồng; giám sát tải uplink; QoS tại điểm nghẽn \\ \hline
+Trễ truyền video & Phản hồi điều khiển chậm, hình ảnh đến sau thời điểm thực & Đo RTT và độ trễ hiển thị riêng biệt; xem xét giao thức, bộ đệm \\ \hline
+Lộ tài khoản hoặc giao diện quản trị & Nguy cơ truy cập trái phép và lấy dữ liệu camera & Mật khẩu riêng, xác thực, hạn chế dịch vụ và nguồn truy cập \\ \hline
+Mạng nội bộ không phân vùng & Camera bị xâm nhập có thể tiếp cận thiết bị tin cậy & VLAN riêng cho camera; ACL theo hướng truy cập cần thiết \\ \hline
+\end{tabularx}
+\vspace{4pt}
+{\footnotesize\textit{Nguồn: Tổng hợp và phân tích dựa trên các tài liệu~\cite{mic2024camera, mic2024qd724, fpttelecom_bitrate, nguyentoanthang2023, mic2024tt21}; các biện pháp ở cột cuối là định hướng thiết kế của đề tài.}}
+\end{table}
+
+\subsubsection*{c) Yêu cầu kỹ thuật đặt ra cho hệ thống}
+
+Các tiêu chí trong Bảng~\ref{tab:yeu-cau-ky-thuat} là mục tiêu thiết kế và phương pháp kiểm chứng mà nhóm cần áp dụng khi triển khai, không phải các kết quả đo đã có. Báo cáo không gán những ngưỡng kỹ thuật đề xuất thành chỉ tiêu bắt buộc của quy chuẩn quốc gia (QCVN) nếu tài liệu không quy định.
+
+\begin{table}[htbp]
+\centering
+\caption{Yêu cầu kỹ thuật và phương pháp đánh giá hệ thống mạng camera gia đình}
+\label{tab:yeu-cau-ky-thuat}
+\fontsize{9pt}{12pt}\selectfont
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{6.6cm}|L|}
+\hline
+\textbf{Nội dung} & \textbf{Yêu cầu kỹ thuật} & \textbf{Phương pháp đánh giá} \\ \hline
+\textbf{Phân vùng mạng} & Chia hệ thống thành 3 VLAN: \texttt{TRUSTED} (10), \texttt{CAMERA} (20) và \texttt{GUEST} (30). Mỗi VLAN sử dụng mạng IP và gateway riêng. \textbf{100\% thiết bị} được phân vào đúng VLAN và có khả năng kết nối đến gateway tương ứng. & Kiểm tra cấu hình VLAN trên switch, các subinterface trên router và thực hiện \texttt{ping} từ từng thiết bị đến gateway. \\ \hline
+\textbf{Băng thông} & Băng thông thiết kế cho mỗi camera khoảng 4~Mbps. Hai camera hoạt động đồng thời cần khoảng 8~Mbps. Bố trí thêm 25\% dung lượng dự phòng, tương ứng với \textbf{băng thông tối thiểu 10~Mbps} dành cho hệ thống camera. & Tính toán nhu cầu băng thông dựa trên bitrate tham khảo và đối chiếu với tốc độ đường truyền. Chưa đo lưu lượng video thực tế trong Packet Tracer. \\ \hline
+\textbf{Độ trễ và mất gói} & Độ trễ trung bình hai chiều (RTT) giữa thiết bị giám sát và camera \textbf{không vượt quá 20~ms}. Tỷ lệ mất gói \textbf{không vượt quá 1\%} trong điều kiện mạng hoạt động bình thường. & Thực hiện 100 gói \texttt{ping} trên mỗi kết nối được phép, ghi nhận RTT trung bình và tỷ lệ mất gói để đối chiếu với ngưỡng yêu cầu. \\ \hline
+\textbf{Kiểm soát truy cập} & Chặn \textbf{100\% yêu cầu truy cập trái phép} từ Guest đến Trusted và Camera. Chặn các kết nối không được phép do Camera khởi tạo đến Trusted, đồng thời duy trì kết nối giám sát được cấp phép từ Trusted đến Camera. & Thực hiện tối thiểu 10 gói \texttt{ping} cho mỗi hướng kết nối cần kiểm tra. Kiểm tra kết quả phản hồi và số gói khớp với quy tắc ACL trên router. \\ \hline
+\textbf{Chất lượng dịch vụ (QoS)} & \textbf{100\% gói tin thử nghiệm có địa chỉ nguồn thuộc hai camera}, đi qua cổng áp dụng QoS, được phân loại vào nhóm lưu lượng ưu tiên. Khi xảy ra nghẽn mạng, mục tiêu duy trì RTT trung bình không quá 20~ms và tỷ lệ mất gói không quá 1\% đối với lưu lượng camera. & Kiểm tra chính sách QoS và bộ đếm gói tin bằng lệnh \texttt{show policy-map interface}. So sánh kết quả khi bật và tắt QoS trong cùng điều kiện tải. Chưa kiểm chứng hiệu quả ưu tiên trong điều kiện nghẽn mạng thực tế. \\ \hline
+\textbf{Bảo mật thiết bị camera} & 100\% camera phải thay đổi mật khẩu mặc định, sử dụng mật khẩu tối thiểu 12 ký tự. Chỉ cho phép thiết bị quản trị được cấp quyền truy cập giao diện quản lý camera. & Kiểm tra chính sách phân quyền, cấu hình ACL và đối chiếu với yêu cầu bảo mật thiết bị. Chưa kiểm chứng mật khẩu và firmware trên camera vật lý. \\ \hline
+\end{tabularx}
+\vspace{4pt}
+{\footnotesize\textit{Nguồn: Nhóm tổng hợp từ kết quả phân tích rủi ro tại Mục~\ref{subsec:phan-tich-rui-ro} và phạm vi mô hình Cisco Packet Tracer.}}
+\end{table}
+
+\subsubsection*{d) Liên hệ với phương án phân vùng mạng}
+
+Từ những yêu cầu trên, nhóm lựa chọn phương án chia mạng thành ba VLAN: VLAN 10 dành cho thiết bị tin cậy, VLAN 20 dành cho camera và VLAN 30 dành cho thiết bị khách. Các VLAN được kết nối thông qua router Cisco 2911, đồng thời sử dụng ACL để kiểm soát lưu lượng giữa các vùng mạng.
+
+Đối với bảo mật, nhóm tập trung kiểm tra khả năng ngăn thiết bị Guest truy cập vào mạng Trusted và Camera, đồng thời hạn chế các kết nối không được phép từ mạng Camera tới Trusted. Các tình huống kiểm thử được thực hiện bằng lệnh \texttt{ping} và kiểm tra bộ đếm ACL trên router.
+
+Về hiệu năng, nhóm sử dụng QoS để phân loại và ưu tiên các gói tin có địa chỉ nguồn thuộc hai camera. Do mô hình Packet Tracer chưa tạo luồng video thực tế, việc đánh giá tập trung vào hoạt động của chính sách QoS và kết quả truyền gói tin trong môi trường mô phỏng.
 
 \section{Thiết kế hệ thống mạng tối ưu và bảo mật}
-\label{sec:thiet-ke-he-thong-mang}
+\label{sec:thiet-ke-he-thong-toi-uu}
 
-\subsection{Thiết kế sơ đồ kiến trúc mạng (Topology)}
-\label{subsec:thiet-ke-topology}
+\subsection{Thiết kế Topology mạng}
+\label{subsec:thiet-ke-topology-mang}
 
-Kiến trúc mạng đề xuất được thiết kế theo mô hình phân tầng chuẩn hóa, kết hợp giữa router biên hỗ trợ định tuyến VLAN, bộ chuyển mạch quản lý (Managed Switch) và các điểm truy cập Wi-Fi hỗ trợ phát đa định danh mạng (Multiple SSIDs).
+\subsubsection*{a) Kiến trúc kết nối và vai trò thiết bị}
 
-Không gian mạng cục bộ được phân chia thành 3 phân vùng mạng cục bộ ảo (VLAN) tương ứng với 3 mạng con độc lập được mô tả trong Bảng~\ref{tab:thiet-ke-vlan}.
+Hệ thống sử dụng kiến trúc phân cấp rút gọn. \texttt{Router0} làm nhiệm vụ định tuyến giữa các VLAN và thực thi chính sách ACL, QoS; \texttt{Switch3} tập trung các thiết bị thuộc mạng tin cậy; \texttt{Switch2} phục vụ mạng IoT và mạng khách. \texttt{Access Point0} chuyển tiếp kết nối không dây cho hai Webcam trong VLAN 20. Sơ đồ Logical trên Cisco Packet Tracer được minh họa ở Hình~\ref{fig:so-do-logical}, và vai trò từng thành phần được liệt kê trong Bảng~\ref{tab:thanh-phan-mo-hinh}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/hinh_2_1_so_do_logical.png}
+\caption{Sơ đồ Logical của mạng gia đình trên Cisco Packet Tracer}
+\label{fig:so-do-logical}
+\end{figure}
 
 \begin{table}[H]
 \centering
-\caption{Bảng phân bổ không gian địa chỉ và cấu hình phân vùng VLAN}
-\label{tab:thiet-ke-vlan}
-\fontsize{10pt}{14pt}\selectfont
-\begin{tabularx}{\textwidth}{|c|p{2.3cm}|p{2.8cm}|p{2.2cm}|p{2.3cm}|L|}
+\caption{Thành phần và vai trò trong mô hình}
+\label{tab:thanh-phan-mo-hinh}
+\fontsize{9.5pt}{13pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.0cm}|c|L|}
 \hline
-\textbf{VLAN} & \textbf{Phân vùng} & \textbf{Dải địa chỉ IP} & \textbf{Gateway} & \textbf{Tên SSID} & \textbf{Mục đích sử dụng} \\ \hline
-10 & Trusted LAN & 192.168.10.0/24 & 192.168.10.1 & Home\_Trusted & PC, NAS, điện thoại \\ \hline
-20 & IoT Network & 192.168.20.0/24 & 192.168.20.1 & Home\_IoT & Camera an ninh, cảm biến \\ \hline
-30 & Guest Network & 192.168.30.0/24 & 192.168.30.1 & Home\_Guest & Thiết bị khách vãng lai \\ \hline
+\textbf{Thành phần} & \textbf{Số lượng} & \textbf{Chức năng} \\ \hline
+Router Cisco 2911 & 01 & Định tuyến liên VLAN; áp dụng ACL và QoS \\ \hline
+Switch Cisco 2960 & 02 & Kết nối thiết bị; cấu hình Access VLAN và Trunk 802.1Q \\ \hline
+Access Point-PT & 01 & Kết nối không dây cho hai Webcam \\ \hline
+PC-PT & 04 & Mô phỏng máy tính Trusted và thiết bị Guest \\ \hline
+Webcam IoT & 02 & Mô phỏng camera giám sát tại cổng và gara \\ \hline
 \end{tabularx}
 \end{table}
 
-Cơ chế phân tầng và liên kết giữa các phần tử mạng được tổ chức như sau:
-\begin{itemize}
-    \item \textbf{Router biên (Edge Router):} Đóng vai trò làm Gateway mặc định cho cả 3 VLAN. Router quản lý 3 giao diện ảo con (Sub-interfaces: \texttt{eth1.10}, \texttt{eth1.20}, \texttt{eth1.30}), thực hiện định tuyến liên VLAN có kiểm soát trạng thái tường lửa, đồng thời kích hoạt dịch vụ DHCP cấp phát dải địa chỉ động riêng cho từng subnet.
-    \item \textbf{Đường truyền trung kế (Trunk Link):} Cổng kết nối giữa Router và Managed Switch được cấu hình ở chế độ Trunk (IEEE 802.1Q) nhằm mang dữ liệu có gắn thẻ nhận diện VLAN ID của cả ba phân vùng.
-    \item \textbf{Cổng truy cập (Access Ports):} Các cổng vật lý trên switch nối trực tiếp tới thiết bị đầu cuối dùng cáp mạng (như đầu ghi NAS thuộc VLAN 10, camera cáp mạng thuộc VLAN 20) được cố định vào đúng VLAN ID tương ứng.
-    \item \textbf{Điểm truy cập không dây (AP):} Kết nối với Switch qua đường Trunk, phát sóng 3 tên mạng (SSID) riêng biệt. Mọi thiết bị không dây khi kết nối vào SSID tương ứng sẽ tự động được gán thẻ vào đúng VLAN quy định.
-\end{itemize}
+\subsubsection*{b) Phân chia VLAN và kế hoạch địa chỉ IP}
 
-\subsection{Thiết kế chính sách QoS và tường lửa}
-\label{subsec:chinh-sach-qos-tuong-lua}
-
-\textbf{1. Thiết kế ma trận chính sách tường lửa liên VLAN:}
-
-Chính sách kiểm soát truy cập giữa các phân vùng mạng tuân thủ triệt để nguyên tắc Mặc định từ chối. Bảng ma trận kiểm soát truy cập được thể hiện trong Bảng~\ref{tab:ma-tran-firewall}.
+Ba VLAN được tổ chức theo vai trò sử dụng để giảm phạm vi quảng bá và tạo cơ sở kiểm soát truy cập giữa các nhóm thiết bị. VLAN 10 dành cho người dùng tin cậy, VLAN 20 dành riêng cho camera IoT, VLAN 30 dành cho thiết bị của khách. Kế hoạch phân chia VLAN và địa chỉ thiết bị cụ thể được trình bày trong Bảng~\ref{tab:ke-hoach-chia-vlan} và Bảng~\ref{tab:dia-chi-thiet-bi}.
 
 \begin{table}[H]
 \centering
-\caption{Ma trận phân quyền và chính sách tường lửa giữa các phân vùng}
-\label{tab:ma-tran-firewall}
-\fontsize{10pt}{14pt}\selectfont
-\begin{tabularx}{\textwidth}{|p{2.6cm}|p{2.8cm}|p{2.8cm}|p{2.8cm}|L|}
+\caption{Kế hoạch chia VLAN}
+\label{tab:ke-hoach-chia-vlan}
+\fontsize{9.5pt}{13pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{4.8cm}|L|}
 \hline
-\textbf{Nguồn $\backslash$ Đích} & \textbf{VLAN 10 (Trusted)} & \textbf{VLAN 20 (IoT)} & \textbf{VLAN 30 (Guest)} & \textbf{WAN (Internet)} \\ \hline
-\textbf{VLAN 10 (Trusted)} & Cho phép & Cho phép & Bị chặn & Cho phép (Đầy đủ) \\ \hline
-\textbf{VLAN 20 (IoT)} & Chỉ phản hồi hợp lệ & Cho phép & Bị chặn & Cho phép có giới hạn \\ \hline
-\textbf{VLAN 30 (Guest)} & Bị chặn & Bị chặn & Cô lập máy trạm & Cho phép (Web) \\ \hline
-\textbf{WAN (Internet)} & Bị chặn & Bị chặn & Bị chặn & --- \\ \hline
+\textbf{VLAN} & \textbf{Tên} & \textbf{Thiết bị tiêu biểu} & \textbf{Mạng IP / Gateway} \\ \hline
+10 & \texttt{TRUSTED} & \texttt{PC0}, \texttt{PC1}, \texttt{PC3} & \texttt{192.168.10.0/24}; \texttt{192.168.10.1} \\ \hline
+20 & \texttt{CAMERA} & \texttt{Webcam IoT0}, \texttt{Webcam IoT1} & \texttt{192.168.20.0/24}; \texttt{192.168.20.1} \\ \hline
+30 & \texttt{GUEST} & \texttt{PC2} & \texttt{192.168.30.0/24}; \texttt{192.168.30.1} \\ \hline
 \end{tabularx}
 \end{table}
-
-Các quy tắc tường lửa cụ thể được thiết lập như sau:
-\begin{itemize}
-    \item \textbf{Quy tắc 1 (Trusted sang IoT):} Cho phép máy tính và điện thoại thuộc VLAN 10 chủ động gửi yêu cầu kết nối tới các camera thuộc VLAN 20 qua cổng RTSP (cổng 554) và cổng quản trị web (cổng 80/443).
-    \item \textbf{Quy tắc 2 (IoT sang Trusted):} Chặn toàn bộ các gói tin khởi tạo phiên mới từ VLAN 20 tới VLAN 10. Chỉ cho phép các gói tin có trạng thái \texttt{ESTABLISHED} và \texttt{RELATED} đi qua để trả dữ liệu luồng video về máy trạm đã yêu cầu trước đó.
-    \item \textbf{Quy tắc 3 (Cô lập Guest):} Chặn toàn bộ lưu lượng xuất phát từ VLAN 30 hướng tới VLAN 10 và VLAN 20. Trên router biên, cấu hình tường lửa chỉ mở giao thức DNS (cổng 53 UDP) và cấp phép ra Internet qua NAT. Kích hoạt tính năng Client Isolation để các thiết bị khách không thể do thám lẫn nhau.
-    \item \textbf{Quy tắc 4 (Kiểm soát IoT ra WAN):} Các camera giám sát nội bộ bị giới hạn không cho phép kết nối trực tiếp ra ngoài Internet, trừ các cổng cập nhật thời gian NTP (cổng 123 UDP) và địa chỉ IP cụ thể của máy chủ đám mây của hãng (nếu người dùng đăng ký dịch vụ lưu trữ từ xa).
-\end{itemize}
-
-\textbf{2. Thiết kế chính sách hàng đợi QoS:}
-
-Trên giao diện WAN và giao diện trung kế của Router biên, cơ chế điều phối hàng đợi công bằng phân lớp (CBWFQ kết hợp thuật toán quản lý tắc nghẽn chủ động CAKE/fq\_codel) được áp dụng nhằm loại bỏ hoàn toàn hiện tượng nghẽn đệm (Bufferbloat):
-\begin{itemize}
-    \item \textbf{Lớp ưu tiên 1 (High Priority - Cam kết băng thông tối thiểu 20\%):} Dành cho luồng RTSP truyền dữ liệu video thời gian thực từ camera VLAN 20 và các gói tin điều khiển nhà thông minh (MQTT). Đánh dấu mã DSCP \texttt{CS4} (Class Selector 4) hoặc \texttt{AF41}.
-    \item \textbf{Lớp ưu tiên 2 (Medium Priority - Cam kết băng thông 50\%):} Dành cho lưu lượng duyệt web, hội nghị truyền hình, công việc và học tập từ các thiết bị thuộc VLAN 10. Đánh dấu mã DSCP \texttt{AF21}.
-    \item \textbf{Lớp ưu tiên 3 (Best-effort - Băng thông còn lại):} Dành cho các hoạt động tải tệp tin dung lượng lớn, cập nhật hệ thống và toàn bộ lưu lượng xuất phát từ VLAN 30 (Guest).
-\end{itemize}
-
-\section{Cài đặt môi trường và xây dựng mô hình thử nghiệm}
-\label{sec:cai-dat-moi-truong-mo-hinh}
-
-\subsection{Xây dựng môi trường thử nghiệm (Testbed)}
-\label{subsec:xay-dung-testbed}
-
-Mô hình thử nghiệm (Testbed) được xây dựng kết hợp giữa thiết bị mạng thực tế và hệ thống máy chủ giả lập luồng lưu lượng nhằm đảm bảo tính khách quan và khả năng tái lập kết quả:
-\begin{itemize}
-    \item \textbf{Router biên:} Thiết bị Router chạy hệ điều hành nguồn mở OpenWrt (phiên bản 23.05) trang bị vi xử lý lõi tứ, 1 GB RAM và các cổng mạng Gigabit Ethernet. OpenWrt cung cấp khả năng can thiệp trực tiếp vào nhân Linux, cấu hình bảng lọc gói tin \texttt{nftables/iptables} và hệ thống điều khiển lưu lượng \texttt{Traffic Control (tc)}.
-    \item \textbf{Bộ chuyển mạch (Managed Switch):} Thiết bị chuyển mạch hỗ trợ chuẩn IEEE 802.1Q với 8 cổng Gigabit, hỗ trợ cấu hình Port-based VLAN và 802.1p CoS.
-    \item \textbf{Điểm truy cập không dây (AP):} Thiết bị AP chuẩn Wi-Fi 6 (802.11ax), hỗ trợ đồng thời hai băng tần $2.4\text{ GHz}$ và $5\text{ GHz}$, hỗ trợ tính năng Multiple SSID và cơ chế bảo mật WPA3-Personal.
-    \item \textbf{Nút thử nghiệm đầu cuối:}
-    \begin{itemize}
-        \item 02 Camera IP Full HD 1080p hỗ trợ chuẩn nén H.264 và giao thức RTSP.
-        \item 01 Máy chủ cá nhân (đóng vai trò máy trạm thuộc VLAN 10 và máy chủ ghi hình NAS).
-        \item 01 Máy tính đóng vai trò thiết bị IoT mô phỏng lưu lượng tấn công bằng hệ điều hành Kali Linux.
-        \item 01 Máy trạm tạo tải lưu lượng sử dụng công cụ mã nguồn mở \texttt{iPerf3}.
-    \end{itemize}
-\end{itemize}
-
-\subsection{Cài đặt cấu hình chi tiết}
-\label{subsec:cau-hinh-chi-tiet}
-
-\textbf{1. Cấu hình giao diện VLAN trên Router OpenWrt:}
-
-Các giao diện logic được định nghĩa trong tệp cấu hình mạng \texttt{/etc/config/network}:
-\begin{lstlisting}[language=bash]
-# Cau hinh giao dien mang con cho VLAN 10 (Trusted)
-config interface 'trusted'
-    option device 'eth1.10'
-    option proto 'static'
-    option ipaddr '192.168.10.1'
-    option netmask '255.255.255.0'
-
-# Cau hinh giao dien mang con cho VLAN 20 (IoT)
-config interface 'iot'
-    option device 'eth1.20'
-    option proto 'static'
-    option ipaddr '192.168.20.1'
-    option netmask '255.255.255.0'
-
-# Cau hinh giao dien mang con cho VLAN 30 (Guest)
-config interface 'guest'
-    option device 'eth1.30'
-    option proto 'static'
-    option ipaddr '192.168.30.1'
-    option netmask '255.255.255.0'
-\end{lstlisting}
-
-\textbf{2. Cấu hình quy tắc tường lửa (Firewall Rules):}
-
-Các luật cách ly phân vùng và kiểm soát kết nối được khai báo trong \texttt{/etc/config/firewall}:
-\begin{lstlisting}[language=bash]
-# Cho phep Trusted truy cap IoT
-config rule
-    option name 'Allow-Trusted-to-IoT'
-    option src 'trusted'
-    option dest 'iot'
-    option target 'ACCEPT'
-
-# Chi cho phep IoT phan hoi ket noi hop le sang Trusted
-config rule
-    option name 'Allow-IoT-to-Trusted-Established'
-    option src 'iot'
-    option dest 'trusted'
-    option extra '-m conntrack --ctstate ESTABLISHED,RELATED'
-    option target 'ACCEPT'
-
-# Mac dinh chan toan bo luu luong moi tu IoT sang Trusted
-config rule
-    option name 'Block-IoT-to-Trusted'
-    option src 'iot'
-    option dest 'trusted'
-    option target 'DROP'
-
-# Chan hoan toan Guest truy cap mang noi bo
-config rule
-    option name 'Block-Guest-to-Internal'
-    option src 'guest'
-    option dest '*'
-    option dest_ip '!192.168.0.0/16'
-    option target 'ACCEPT'
-\end{lstlisting}
-
-\textbf{3. Cấu hình quản lý QoS và điều phối băng thông:}
-
-Áp dụng mô-đun \texttt{sqm-scripts} trên OpenWrt sử dụng thuật toán CAKE trên giao diện kết nối mạng, đồng thời đánh dấu gói tin qua \texttt{iptables/nftables}:
-\begin{lstlisting}[language=bash]
-# Danh dau luong camera RTSP (cong 554) vao lop uu tien cao
-iptables -t mangle -A PREROUTING -p tcp --dport 554 -j DSCP --set-dscp-class CS4
-iptables -t mangle -A PREROUTING -p udp --dport 554 -j DSCP --set-dscp-class CS4
-\end{lstlisting}
-
-\section{Kết quả thực nghiệm và đánh giá}
-\label{sec:ket-qua-thuc-nghiem-danh-gia}
-
-\subsection{Đánh giá hiệu năng mạng}
-\label{subsec:danh-gia-hieu-nang}
-
-Để đánh giá định lượng tính hiệu quả của mô hình mạng đề xuất, nhóm tác giả tiến hành đo kiểm các chỉ số hiệu năng mạng gồm: Thời gian khứ hồi trung bình (RTT), Thông lượng thực tế (Throughput) và Tỷ lệ mất gói tin (Packet Loss).
-
-Quá trình đo kiểm được thực hiện liên tục trong thời gian 300 giây cho mỗi lượt đo, lặp lại 5 lần để lấy giá trị trung bình trên 2 kịch bản vận hành:
-\begin{itemize}
-    \item \textbf{Kịch bản 1 (Mạng phẳng truyền thống):} Toàn bộ thiết bị kết nối chung một mạng phẳng không có VLAN. Thiết bị tạo tải chạy công cụ \texttt{iPerf3} liên tục bơm lưu lượng UDP chiếm dụng $90\text{ Mbps}$ (gần lấp đầy dung lượng đường truyền $100\text{ Mbps}$), đồng thời 02 camera an ninh gửi luồng video RTSP độ phân giải 1080p và tiến hành đo độ trễ ICMP giữa máy trạm với Gateway.
-    \item \textbf{Kịch bản 2 (Mạng phân vùng có QoS):} Hệ thống áp dụng kiến trúc phân chia VLAN (10, 20, 30) và kích hoạt cơ chế quản lý QoS với ưu tiên hàng đầu dành cho luồng RTSP camera. Tải lưu lượng nền $90\text{ Mbps}$ tiếp tục được duy trì ở phân vùng mạng khách và máy tính cá nhân.
-\end{itemize}
-
-Kết quả đo đạc định lượng được tổng hợp chi tiết trong Bảng~\ref{tab:ket-qua-hieu-nang}.
 
 \begin{table}[H]
 \centering
-\caption{So sánh chỉ số hiệu năng mạng giữa hai kịch bản thử nghiệm}
-\label{tab:ket-qua-hieu-nang}
-\fontsize{10pt}{14pt}\selectfont
-\begin{tabularx}{\textwidth}{|p{4.2cm}|p{3.2cm}|p{3.2cm}|L|}
+\caption{Địa chỉ các thiết bị dùng trong mô hình}
+\label{tab:dia-chi-thiet-bi}
+\fontsize{9.5pt}{13pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{0.82\textwidth}{|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}p{4.2cm}|L|}
 \hline
-\textbf{Thông số đo kiểm} & \textbf{Kịch bản 1 (Mạng phẳng)} & \textbf{Kịch bản 2 (VLAN + QoS)} & \textbf{Mức độ cải thiện} \\ \hline
-Thời gian khứ hồi RTT trung bình & $68.4\text{ ms}$ & $8.2\text{ ms}$ & Giảm $88.0\%$ \\ \hline
-Biến thiên độ trễ (Jitter) & $24.7\text{ ms}$ & $2.1\text{ ms}$ & Giảm $91.5\%$ \\ \hline
-Thông lượng Camera RTSP & $2.8\text{ Mbps}$ (Bóp méo) & $5.9\text{ Mbps}$ (Ổn định) & Tăng $110.7\%$ \\ \hline
-Tỷ lệ mất gói tin (Packet Loss) & $14.2\%$ & $0.1\%$ & Giảm $99.3\%$ \\ \hline
-Tình trạng hình ảnh Camera & Giật lag, vỡ hình, trễ & Mượt mà, liên tục 30 FPS & Đạt chuẩn chất lượng \\ \hline
+\textbf{Thiết bị} & \textbf{Địa chỉ IPv4} & \textbf{Gateway} \\ \hline
+\texttt{PC0} & \texttt{192.168.10.10} & \texttt{192.168.10.1} \\ \hline
+\texttt{PC1} & \texttt{192.168.10.11} & \texttt{192.168.10.1} \\ \hline
+\texttt{PC3} & \texttt{192.168.10.13} & \texttt{192.168.10.1} \\ \hline
+\texttt{Webcam IoT0} & \texttt{192.168.20.10} & \texttt{192.168.20.1} \\ \hline
+\texttt{Webcam IoT1} & \texttt{192.168.20.11} & \texttt{192.168.20.1} \\ \hline
+\texttt{PC2} & \texttt{192.168.30.10} & \texttt{192.168.30.1} \\ \hline
 \end{tabularx}
 \end{table}
 
-Số liệu từ Bảng~\ref{tab:ket-qua-hieu-nang} chứng minh một cách thuyết phục rằng:
-\begin{itemize}
-    \item Trong mô hình mạng phẳng, khi xuất hiện hiện tượng tắc nghẽn lưu lượng nền, các gói tin video camera bị tranh chấp và tràn bộ đệm hàng đợi (buffer overflow), khiến độ trễ RTT vọt lên $68.4\text{ ms}$ và tỷ lệ mất gói lên tới $14.2\%$, dẫn đến luồng video bị đứt quãng nghiêm trọng.
-    \item Khi triển khai mô hình phân vùng mạng kết hợp hàng đợi QoS, luồng dữ liệu của camera an ninh được bảo vệ tuyệt đối trong phân vùng riêng và được ưu tiên xử lý tức thời tại router biên. Nhờ đó, độ trễ được kiểm soát chặt chẽ ở mức $8.2\text{ ms}$, tỷ lệ mất gói giảm triệt để xuống còn $0.1\%$, bảo đảm chất lượng giám sát an ninh liên tục.
-\end{itemize}
+Các mạng sử dụng subnet mask \texttt{255.255.255.0}. Ba gateway được cấu hình lần lượt trên các subinterface \texttt{Gi0/1.10}, \texttt{Gi0/0.20} và \texttt{Gi0/0.30} của \texttt{Router0}. Thiết bị trong cùng VLAN dùng chung địa chỉ gateway mặc định nhưng phải có địa chỉ IPv4 riêng biệt.
 
-\subsection{Kiểm tra khả năng bảo mật}
-\label{subsec:kiem-tra-bao-mat}
+\subsubsection*{c) Bố trí vật lý trong nhà ở hai tầng}
 
-Để kiểm chứng tính vững chắc của cơ chế an ninh phân vùng, nhóm tác giả tiến hành các bài kiểm tra tấn công mô phỏng bằng công cụ chuyên dụng \texttt{Nmap}:
-\begin{enumerate}
-    \item \textbf{Thử nghiệm quét cổng từ vùng IoT sang vùng tin cậy (Trusted):}
-    \begin{itemize}
-        \item \textbf{Phương pháp:} Từ máy trạm giả lập thiết bị IoT bị kiểm soát (IP: \texttt{192.168.20.45}), thực hiện lệnh quét cổng toàn diện sử dụng kỹ thuật SYN Stealth Scan:
-\begin{lstlisting}[language=bash]
-nmap -sS -Pn -p 1-65535 192.168.10.15
-\end{lstlisting}
-        với mục tiêu là máy tính cá nhân nhạy cảm trong gia đình (\texttt{192.168.10.15}).
-        \item \textbf{Kết quả:} Toàn bộ $65535$ cổng quét đều trả về trạng thái \texttt{filtered} (bị lọc). Không có bất kỳ gói tin phản hồi nào từ mục tiêu được gửi ngược lại, chứng minh tường lửa trên Router biên đã loại bỏ toàn bộ các gói tin khởi tạo kết nối bất hợp pháp từ vùng IoT sang vùng cá nhân.
-    \end{itemize}
-    \item \textbf{Thử nghiệm từ chối dịch vụ ARP Spoofing:}
-    \begin{itemize}
-        \item \textbf{Phương pháp:} Nút tấn công trong VLAN 20 phát tán liên tục các gói tin ARP giả mạo nhận diện là Gateway để đánh cắp lưu lượng của máy tính cá nhân.
-        \item \textbf{Kết quả:} Nhờ cơ chế phân tách miền quảng bá bằng VLAN ở tầng 2, các gói tin ARP đầu độc này hoàn toàn bị giới hạn trong phạm vi VLAN 20, các máy trạm thuộc VLAN 10 và VLAN 30 hoàn toàn không nhận được bất kỳ bản tin rác nào và bảng ARP nội bộ duy trì tính toàn vẹn tuyệt đối.
-    \end{itemize}
-    \item \textbf{Kiểm tra tính năng cô lập máy trạm vùng khách (Guest Isolation):}
-    \begin{itemize}
-        \item Thiết bị thuộc VLAN 30 thử nghiệm quét dò các máy trạm lân cận trong cùng subnet \texttt{192.168.30.0/24}. Điểm truy cập không dây ngăn chặn trực tiếp việc chuyển tiếp gói tin giữa các máy trạm không dây trong cùng SSID, cô lập hoàn toàn các vị khách vãng lai khỏi việc nhòm ngó thiết bị của nhau.
-    \end{itemize}
-\end{enumerate}
+Không gian lắp đặt được mô phỏng bằng ảnh nền căn nhà hai tầng trong chế độ Physical của Packet Tracer. \texttt{PC0} được bố trí tại phòng khách, \texttt{PC1} ở khu vực sinh hoạt/bếp, \texttt{PC2} tại phòng ngủ và \texttt{PC3} tại phòng làm việc. \texttt{Webcam IoT0} đặt ở khu vực cổng chính, \texttt{Webcam IoT1} đặt gần gara; \texttt{Access Point0} bố trí gần cầu thang để duy trì kết nối Wi-Fi với cả hai camera. Router và hai switch được bố trí tập trung trong tủ mạng khu vực gara như thể hiện trong Hình~\ref{fig:mat-bang-physical} và Hình~\ref{fig:main-wiring-closet}.
 
-\subsection{Thảo luận và tổng kết}
-\label{subsec:thao-luan-tong-ket}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/hinh_2_2_mat_bang_physical.png}
+\caption{Mặt bằng Physical của căn nhà hai tầng sau khi bố trí thiết bị}
+\label{fig:mat-bang-physical}
+\end{figure}
 
-Kết quả thực nghiệm đã khẳng định tính đúng đắn và hiệu quả vượt trội của giải pháp thiết kế mạng phân đoạn:
-\begin{itemize}
-    \item \textbf{Ưu điểm nổi bật:}
-    \begin{itemize}
-        \item \textbf{Hiệu năng vượt trội:} Giải quyết triệt để vấn đề xung đột băng thông và suy hao chất lượng của hệ thống camera giám sát gia đình.
-        \item \textbf{Bảo mật đa tầng:} Khoanh vùng nguy cơ an ninh, vô hiệu hóa khả năng lây lan ngang của mã độc từ thiết bị IoT sang hệ thống dữ liệu cá nhân.
-        \item \textbf{Tính khả thi cao:} Có thể triển khai trên các thiết bị mạng thương mại phổ biến hỗ trợ VLAN (Managed Switch hoặc Router chạy firmware OpenWrt) với chi phí đầu tư rất hợp lý cho hộ gia đình.
-    \end{itemize}
-    \item \textbf{Một số hạn chế và thách thức thực tiễn:}
-    \begin{itemize}
-        \item Quy trình cấu hình ban đầu đòi hỏi người quản trị có kiến thức cơ bản về địa chỉ IP, phân chia subnet và quy tắc tường lửa, gây đôi chút trở ngại đối với người dùng gia đình không chuyên về công nghệ.
-        \item Một số tính năng tự động nhận diện thiết bị nội bộ của hệ sinh thái Apple (AirPlay, Bonjour) hoặc Google Cast vận hành dựa trên gói tin mDNS phát tán trong một broadcast domain, do đó khi phân tách sang hai VLAN khác nhau cần phải cấu hình thêm dịch vụ mDNS Repeater/Reflector trên router để các thiết bị di động ở VLAN 10 vẫn có thể truyền phát nội dung lên Smart TV ở VLAN 20.
-    \end{itemize}
-\end{itemize}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\textwidth]{figures/hinh_2_3_main_wiring_closet.png}
+\caption{Thiết bị trong Main Wiring Closet: router, hai switch và bộ cấp nguồn}
+\label{fig:main-wiring-closet}
+\end{figure}
+
+Chế độ Physical mô tả vị trí thiết bị, hướng đi dây và khả năng kết nối không dây; sơ đồ Logical thể hiện cấu trúc kết nối và cấu hình mạng. Sau khi chuyển AP khỏi tủ mạng, hai camera từng cần kết nối lại; kết quả \texttt{ping} cuối cùng đã được người thực hiện xác nhận phản hồi bình thường.
+
+\subsubsection*{d) Cấu hình Trunk và định tuyến giữa các VLAN}
+
+Các cổng uplink dùng 802.1Q để chuyển lưu lượng có gắn thẻ VLAN đến router. Cấu hình Router-on-a-Stick được triển khai trên hai đường uplink vật lý: \texttt{Gi0/1} nối \texttt{Switch3} cho VLAN 10 và \texttt{Gi0/0} nối \texttt{Switch2} cho VLAN 20, VLAN 30. Phân bổ các cổng chính được tổng hợp trong Bảng~\ref{tab:cac-cong-chinh}, trạng thái giao diện trên \texttt{Router0} và bảng VLAN trên \texttt{Switch2} được hiển thị ở Hình~\ref{fig:router0-interfaces} và Hình~\ref{fig:switch2-vlan-brief}.
+
+\begin{table}[H]
+\centering
+\caption{Các cổng chính và chức năng}
+\label{tab:cac-cong-chinh}
+\fontsize{9.5pt}{13pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{6.0cm}|L|}
+\hline
+\textbf{Kết nối} & \textbf{VLAN / chức năng} \\ \hline
+\texttt{Router Gi0/1} $\leftrightarrow$ \texttt{Switch3 Gi0/1} & Trunk mang VLAN 10 \\ \hline
+\texttt{Router Gi0/0} $\leftrightarrow$ \texttt{Switch2 Gi0/1} & Trunk mang VLAN 20, 30 \\ \hline
+\texttt{Switch3 Fa0/1--Fa0/3} & Cổng Access VLAN 10 cho \texttt{PC0}, \texttt{PC1}, \texttt{PC3} \\ \hline
+\texttt{Switch2 Fa0/2} & Cổng Access VLAN 20 cho \texttt{Access Point0} \\ \hline
+\texttt{Switch2 Fa0/3} & Cổng Access VLAN 30 cho \texttt{PC2} \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/hinh_2_4_router0_interfaces.png}
+\caption{Trạng thái các interface và subinterface trên Router0 (up/up)}
+\label{fig:router0-interfaces}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/hinh_2_5_switch2_vlan_brief.png}
+\caption{Kết quả \texttt{show vlan brief} trên Switch2: VLAN 20 và VLAN 30}
+\label{fig:switch2-vlan-brief}
+\end{figure}
+
+Kết quả \texttt{ping} từ \texttt{PC0} (\texttt{192.168.10.10}) đến gateway \texttt{192.168.10.1} đạt 4/4 gói, mất gói 0\%. \texttt{PC2} cũng \texttt{ping} thành công đến gateway VLAN 30 (\texttt{192.168.30.1}). Tại thời điểm đo, \texttt{PC0} và \texttt{PC2} đều đến được gateway của VLAN tương ứng.
+
+\subsection{Thiết kế chính sách QoS và Tường lửa}
+\label{subsec:thiet-ke-qos-tuong-lua}
+
+\subsubsection*{a) Chính sách kiểm soát truy cập giữa các VLAN}
+
+Do router Cisco 2911 đóng vai trò thiết bị biên giữa các miền VLAN, chính sách bảo mật được mô phỏng bằng Extended ACL tại các subinterface. Các ACL này là bộ lọc lưu lượng theo địa chỉ IP và giao thức; không phải tường lửa theo dõi trạng thái đầy đủ. Ma trận chính sách truy cập đã triển khai được tổng hợp trong Bảng~\ref{tab:ma-tran-chinh-sach-trien-khai}.
+
+\begin{table}[H]
+\centering
+\caption{Ma trận chính sách truy cập đã triển khai}
+\label{tab:ma-tran-chinh-sach-trien-khai}
+\fontsize{9.5pt}{13pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.9cm}|>{\raggedright\arraybackslash}p{4.8cm}|L|}
+\hline
+\textbf{Nguồn $\rightarrow$ Đích} & \textbf{Chính sách kiểm soát} & \textbf{Bằng chứng} \\ \hline
+Guest (VLAN 30) $\rightarrow$ Trusted (VLAN 10) & Từ chối & ACL \texttt{GUEST\_IN}, bộ đếm \texttt{deny}: 4 \\ \hline
+Guest (VLAN 30) $\rightarrow$ Camera (VLAN 20) & Từ chối & ACL \texttt{GUEST\_IN}, bộ đếm \texttt{deny}: 4 \\ \hline
+Camera (VLAN 20) $\rightarrow$ Trusted (VLAN 10) & Từ chối lưu lượng khởi tạo không thuộc ngoại lệ & ACL \texttt{CAMERA\_IN}, bộ đếm \texttt{deny}: 4 \\ \hline
+Trusted (VLAN 10) $\rightarrow$ Camera (VLAN 20) & Cho phép theo cấu hình hiện tại; nhận phản hồi ICMP & \texttt{ping} từ \texttt{PC0} đến hai camera thành công \\ \hline
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Chính sách \texttt{GUEST\_IN}}\\[2pt]
+ACL \texttt{GUEST\_IN} đặt theo chiều vào trên subinterface \texttt{Gi0/0.30}, chặn lưu lượng từ mạng \texttt{192.168.30.0/24} truy cập vào hai dải \texttt{192.168.10.0/24} và \texttt{192.168.20.0/24}, đồng thời cho phép các loại lưu lượng khác không thuộc hai quy tắc chặn. Khi \texttt{PC2} gửi \texttt{ping} tới \texttt{PC0} và gateway VLAN 20, mỗi quy tắc \texttt{deny} ghi nhận bốn lần khớp như minh họa ở Hình~\ref{fig:acl-guest-in}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/hinh_2_6_acl_guest_in.png}
+\caption{Bộ đếm của ACL \texttt{GUEST\_IN} xác nhận các quy tắc cách ly VLAN 30}
+\label{fig:acl-guest-in}
+\end{figure}
+
+\noindent\textbf{Chính sách \texttt{CAMERA\_IN}}\\[2pt]
+ACL \texttt{CAMERA\_IN} được áp dụng theo chiều vào của \texttt{Gi0/0.20}. Quy tắc cho phép \texttt{ICMP echo-reply} và các gói TCP có cờ phù hợp với điều kiện \texttt{established} từ VLAN 20 về VLAN 10, sau đó từ chối lưu lượng IP còn lại từ VLAN 20 vào VLAN 10. Quy tắc cuối \texttt{permit ip any any} tránh chặn các lưu lượng khác ngoài phạm vi kiểm soát nêu trên.
+
+Nhóm tạo \texttt{PC\_Test} có địa chỉ \texttt{192.168.20.50/24}, gateway \texttt{192.168.20.1}, kết nối tạm vào \texttt{Fa0/4} của \texttt{Switch2} (VLAN 20). \texttt{PC\_Test} gửi \texttt{ping} tới gateway thành công 4/4 gói nhưng không \texttt{ping} được \texttt{PC0} (\texttt{192.168.10.10}); Router trả về \texttt{Destination host unreachable} (Hình~\ref{fig:pc-test-ping}). Bộ đếm \texttt{deny} của \texttt{CAMERA\_IN} tăng 4 lần, xác nhận gói bị ACL từ chối (Hình~\ref{fig:acl-camera-in}). Sau kiểm thử, \texttt{PC\_Test} đã được gỡ khỏi mô hình và cổng thử nghiệm đưa về VLAN 1.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/hinh_2_7_pc_test_ping.png}
+\caption{Kết quả thử nghiệm từ \texttt{PC\_Test}: gateway VLAN 20 phản hồi, \texttt{PC0} bị chặn}
+\label{fig:pc-test-ping}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/hinh_2_8_acl_camera_in.png}
+\caption{Bộ đếm ACL \texttt{CAMERA\_IN}: 38 gói \texttt{echo-reply} được phép và 4 gói bị chặn}
+\label{fig:acl-camera-in}
+\end{figure}
+
+Điều kiện \texttt{TCP established} trong ACL chỉ kiểm tra các cờ TCP, không thay thế được stateful firewall. Vì vậy, kết quả kiểm thử xác nhận việc chặn ICMP chủ động và khả năng phản hồi \texttt{ping}, nhưng chưa đủ chứng minh bảo vệ đầy đủ cho mọi ứng dụng và giao thức camera.
+
+\subsubsection*{b) Nhận diện và ưu tiên lưu lượng camera bằng QoS}
+
+Lưu lượng camera được xác định dựa trên hai địa chỉ nguồn \texttt{192.168.20.10} và \texttt{192.168.20.11}, với mạng đích Trusted \texttt{192.168.10.0/24}. Router sử dụng ACL \texttt{CAMERA\_QOS\_ACL} kết hợp \texttt{class-map CAMERA\_TRAFFIC} để nhận diện gói. \texttt{Policy-map CAMERA\_PRIORITY} áp dụng cơ chế Strict Priority với \texttt{priority percent 30} ở chiều ra của cổng \texttt{Gi0/1}, là đường ra nối \texttt{Switch3}. Các thành phần QoS đã cấu hình được tổng hợp trong Bảng~\ref{tab:cac-thanh-phan-qos} và minh họa trên thiết bị ở Hình~\ref{fig:policy-camera-priority}.
+
+\begin{table}[H]
+\centering
+\caption{Các thành phần QoS}
+\label{tab:cac-thanh-phan-qos}
+\fontsize{9.5pt}{13pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{6.0cm}|L|}
+\hline
+\textbf{Thành phần} & \textbf{Giá trị đã cấu hình} \\ \hline
+ACL phân loại & \texttt{CAMERA\_QOS\_ACL} \\ \hline
+Class Map & \texttt{CAMERA\_TRAFFIC (match-any)} \\ \hline
+Policy Map & \texttt{CAMERA\_PRIORITY} \\ \hline
+Cơ chế xếp hàng & Strict Priority / \texttt{priority percent 30} \\ \hline
+Interface gắn policy & \texttt{GigabitEthernet0/1 (output)} \\ \hline
+Bandwidth tham chiếu sau điều chỉnh & 100.000~kbit/s (100~Mbps) \\ \hline
+Bandwidth ưu tiên hiển thị & 30.000~kbit/s (30\%) \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/hinh_2_9_policy_camera_priority.png}
+\caption{Policy \texttt{CAMERA\_PRIORITY} gắn trên \texttt{Gi0/1}, băng thông ưu tiên 30.000~kbps}
+\label{fig:policy-camera-priority}
+\end{figure}
+
+Trước khi điều chỉnh bandwidth tham chiếu của \texttt{Gi0/1} từ 1.000.000~kbit/s xuống 100.000~kbit/s, bộ đếm class \texttt{CAMERA\_TRAFFIC} đã ghi nhận 19 gói (2.432~byte), cho thấy chính sách nhận diện được gói phản hồi từ camera (Hình~\ref{fig:camera-traffic-counter}). Sau khi cập nhật và áp dụng lại policy, ảnh kiểm tra gần nhất cho thấy bộ đếm trở về 0; con số này không phải bằng chứng QoS bị lỗi, nhưng cần phát sinh thêm lưu lượng nếu muốn đo bộ đếm của lần cấu hình cuối.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/hinh_2_10_camera_traffic_counter.png}
+\caption{Ví dụ bộ đếm \texttt{CAMERA\_TRAFFIC} tăng lên 19 gói ở lượt kiểm thử trước khi điều chỉnh bandwidth}
+\label{fig:camera-traffic-counter}
+\end{figure}
+
+\subsubsection*{c) So sánh kết quả thực nghiệm bật/tắt QoS}
+
+Thử nghiệm sử dụng \texttt{PC0} gửi 20 gói ICMP tới từng camera ở hai trạng thái bật và tắt QoS, với các kết quả tổng hợp từ ảnh chụp Command Prompt được trình bày ở Bảng~\ref{tab:ket-qua-ping-qos} và Hình~\ref{fig:ping-20-qos}. Đây là phép đo độ trễ và mất gói trong mô hình hiện có, chưa tạo nghẽn có kiểm soát trên đường truyền.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả \texttt{ping} 20 gói khi bật/tắt QoS}
+\label{tab:ket-qua-ping-qos}
+\fontsize{9.5pt}{13pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{0.86\textwidth}{|>{\raggedright\arraybackslash}p{6.5cm}|c|c|}
+\hline
+\textbf{Camera / thông số} & \textbf{Tắt QoS} & \textbf{Bật QoS} \\ \hline
+\texttt{IoT0} -- gói nhận / gói gửi & 20/20 & 19/20 \\ \hline
+\texttt{IoT0} -- tỷ lệ mất gói & 0\% & 5\% \\ \hline
+\texttt{IoT0} -- RTT nhỏ nhất / lớn nhất & 10 / 22~ms & 8 / 19~ms \\ \hline
+\texttt{IoT0} -- RTT trung bình & 13~ms & 13~ms \\ \hline
+\texttt{IoT1} -- gói nhận / gói gửi & 20/20 & 19/20 \\ \hline
+\texttt{IoT1} -- tỷ lệ mất gói & 0\% & 5\% \\ \hline
+\texttt{IoT1} -- RTT nhỏ nhất / lớn nhất & 3 / 19~ms & 4 / 23~ms \\ \hline
+\texttt{IoT1} -- RTT trung bình & 12~ms & 13~ms \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/hinh_2_11_ping_20_qos.png}
+\caption{Các phần thống kê \texttt{ping} 20 gói: tắt và bật QoS đối với hai camera (cắt từ ảnh chụp gốc)}
+\label{fig:ping-20-qos}
+\end{figure}
+
+Ở hai lần đo này, \texttt{IoT0} có RTT trung bình bằng nhau (13~ms), \texttt{IoT1} tăng nhẹ từ 12~ms lên 13~ms; tỷ lệ mất gói của cả hai camera tăng từ 0\% lên 5\% khi bật QoS. Một gói đầu tiên bị timeout trong mỗi lượt \texttt{ping} sau khi bật QoS, có thể liên quan đến quá trình thiết lập liên lạc, và không đủ căn cứ quy lỗi cho chính sách QoS.
+
+Kết quả hiện tại xác nhận mô hình đã cấu hình chính sách phân loại và ưu tiên lưu lượng, nhưng không chứng minh cải thiện chất lượng truyền tải khi có nghẽn. Cơ chế hàng đợi ưu tiên có ý nghĩa khi nhiều luồng dữ liệu tranh chấp cùng cổng ra. Muốn đánh giá mức giảm độ trễ hay mất gói do QoS, cần tạo lưu lượng cạnh tranh có kiểm soát, lặp lại phép đo và đối chiếu bộ đếm hàng đợi, tốc độ tải và drop trên cổng ra.
+
+\subsubsection*{d) Đánh giá mức độ đáp ứng và giới hạn của mô hình}
+
+Bảng~\ref{tab:doi-chieu-muc-tieu-ket-qua} đối chiếu các yêu cầu thiết kế ban đầu với mức độ đáp ứng đạt được trong mô hình thử nghiệm.
+
+\begin{table}[H]
+\centering
+\caption{Đối chiếu mục tiêu thiết kế và kết quả triển khai}
+\label{tab:doi-chieu-muc-tieu-ket-qua}
+\fontsize{9.5pt}{13pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{6.0cm}|L|}
+\hline
+\textbf{Yêu cầu} & \textbf{Mức đáp ứng hiện tại} \\ \hline
+Topology phân tầng / phân chia 3 VLAN & Đã mô phỏng và cấu hình ba VLAN 10, 20, 30 \\ \hline
+Định tuyến giữa VLAN & Subinterface trên \texttt{Router0} hoạt động \texttt{up/up}; gateway được kiểm tra \\ \hline
+Kiểm soát truy cập Guest & Đã thử nghiệm và xác nhận bằng bộ đếm ACL \\ \hline
+Cách ly lưu lượng IoT vào Trusted & Đã thử ICMP từ \texttt{PC\_Test} và xác nhận bộ đếm \texttt{deny} \\ \hline
+QoS ưu tiên camera & Đã tạo và gắn policy 30\%; từng ghi nhận gói khớp \texttt{class-map} \\ \hline
+Cải thiện hiệu năng trong tình trạng nghẽn & Chưa kiểm chứng do chưa tạo tải cạnh tranh có kiểm soát \\ \hline
+Thiết bị điện thoại, NAS của nhóm Trusted & Đề bài nêu ở mức yêu cầu; mô hình đang dùng PC đại diện \\ \hline
+\end{tabularx}
+\end{table}
+
+Theo Bảng~\ref{tab:doi-chieu-muc-tieu-ket-qua}, mô hình đáp ứng yêu cầu phân vùng mạng và bảo mật cơ bản cho hệ thống camera gia đình. Camera nằm riêng trong VLAN 20, khách ở VLAN 30 bị chặn truy cập vào VLAN 10 và VLAN 20, còn VLAN 10 dành cho thiết bị tin cậy. Chính sách QoS đã được cấu hình nhưng chưa có đủ số liệu định lượng về lợi ích khi mạng quá tải.
+
+Trong phạm vi mô phỏng hiện tại, điện thoại thông minh, Thiết bị lưu trữ gắn mạng (NAS), lưu lượng video thực tế, máy chủ lưu trữ hình ảnh và kết nối Internet chưa được triển khai, nên các chức năng này chưa được kiểm chứng. Nếu mở rộng về sau, có thể bổ sung các thiết bị tương ứng và kịch bản kiểm thử nghẽn mạng với thông số tải đầu vào xác định rõ ràng.
+
+\subsubsection*{Kết luận mục 2.2}
+
+Hệ thống mạng camera gia đình được mô phỏng trên Cisco Packet Tracer với kiến trúc rút gọn gồm một router, hai switch, một AP, bốn PC và hai camera. Mạng chia thành ba VLAN theo vai trò sử dụng, mỗi VLAN có gateway riêng. Hai ACL \texttt{GUEST\_IN} và \texttt{CAMERA\_IN} được kiểm thử bằng \texttt{ping} và bộ đếm \texttt{match} trên router. Trong các tình huống đã thử, lưu lượng bị chặn đúng như cấu hình; kết quả chỉ áp dụng cho các tình huống này.
+
+Về QoS, chính sách \texttt{CAMERA\_PRIORITY} được gắn tại cổng ra \texttt{Gi0/1} với Strict Priority 30\% cho lưu lượng camera. Khi so sánh bật/tắt QoS lúc mạng chưa nghẽn, không thấy độ trễ cải thiện. Vì vậy, báo cáo chỉ kết luận rằng QoS đã được thiết lập và kiểm tra khả năng nhận diện lưu lượng. Hiệu quả của QoS khi nghẽn mạng chưa được đánh giá; cần bổ sung kịch bản nghẽn mạng để đo.
