@@ -1,90 +1,97 @@
+%!TEX root = ../MI4060_Report.tex
+%!TEX program = xelatex
+%!TEX encoding = UTF-8 Unicode
+
 \chapter*{Bảng ký hiệu và chữ viết tắt}
 \addcontentsline{toc}{chapter}{\bfseries Bảng ký hiệu và chữ viết tắt}
 
-\begin{longtable}{@{\hspace{0.5cm}} l @{\hspace{1.2cm}} p{11.5cm}}
-    ACK & Acknowledgement\\
-    ACL & Access Control List\\
-    AES & Advanced Encryption Standard\\
-    AP & Access Point\\
-    API & Application Programming Interface\\
-    ARP & Address Resolution Protocol\\
-    AVC & Advanced Video Coding\\
-    BLE & Bluetooth Low Energy\\
-    CBR & Constant Bit Rate\\
-    CBWFQ & Class-Based Weighted Fair Queuing\\
-    CCMP & Counter Mode with Cipher Block Chaining Message Authentication Code Protocol\\
+\begin{longtable}{@{\hspace{0.2cm}} l @{\hspace{0.6cm}} p{11.4cm}}
+    ACK & Acknowledgement (Cờ xác nhận TCP)\\
+    ACL & Access Control List (Danh sách kiểm soát truy cập)\\
+    AES & Advanced Encryption Standard (Chuẩn mã hóa nâng cao)\\
+    AF41 & Assured Forwarding 41 (Nhãn DSCP giá trị 34)\\
+    AI & Artificial Intelligence (Trí tuệ nhân tạo)\\
+    ANR & Automatic Network Replenishment (Đồng bộ lại bản ghi từ thẻ nhớ camera)\\
+    AP & Access Point (Điểm truy cập không dây)\\
+    API & Application Programming Interface (Giao diện lập trình ứng dụng)\\
+    ARP & Address Resolution Protocol (Giao thức phân giải địa chỉ)\\
+    AVC & Advanced Video Coding (Chuẩn nén H.264)\\
+    BLE & Bluetooth Low Energy (Bluetooth năng lượng thấp)\\
+    C\&C & Command and Control (Máy chủ điều khiển botnet)\\
+    CBR / VBR & Constant Bit Rate / Variable Bit Rate (Tốc độ bit cố định / biến thiên)\\
+    CBWFQ & Class-Based Weighted Fair Queuing (Xếp hàng công bằng có trọng số theo lớp)\\
+    CCMP & Counter Mode with CBC-MAC Protocol\\
     CoAP & Constrained Application Protocol\\
-    CoS & Class of Service\\
+    COCO & Common Objects in Context\\
+    CPU & Central Processing Unit (Bộ xử lý trung tâm)\\
     DASH & Dynamic Adaptive Streaming over HTTP\\
-    DDoS & Distributed Denial of Service\\
-    DHCP & Dynamic Host Configuration Protocol\\
-    DiffServ & Differentiated Services\\
-    DNS & Domain Name System\\
-    DoS & Denial of Service\\
-    DSCP & Differentiated Services Code Point\\
-    FCS & Frame Check Sequence\\
-    FPS & Frames Per Second\\
-    FTTH & Fiber to the Home\\
-    HD & High Definition\\
-    HEVC & High Efficiency Video Coding\\
+    DDoS / DoS & Distributed Denial of Service / Denial of Service (Từ chối dịch vụ)\\
+    DHCP & Dynamic Host Configuration Protocol (Giao thức cấu hình máy chủ động)\\
+    DiffServ & Differentiated Services (Kiến trúc dịch vụ phân biệt)\\
+    DNS & Domain Name System (Hệ thống phân giải tên miền)\\
+    DPI & Deep Packet Inspection (Kiểm tra sâu gói tin)\\
+    DRR & Deficit Round Robin (Thuật toán lập lịch xoay vòng bù thâm hụt)\\
+    DSCP & Differentiated Services Code Point (Điểm mã dịch vụ phân biệt)\\
+    EF & Expedited Forwarding (Nhãn DSCP ưu tiên cao giá trị 46)\\
+    FCS & Frame Check Sequence (Chuỗi kiểm tra khung)\\
+    FIFO & First-In, First-Out (Hàng đợi vào trước, ra trước)\\
+    FPS / FPR & Frames Per Second / False Positive Rate (Khung hình/giây / Tỷ lệ báo giả)\\
+    FTTH & Fiber to the Home (Cáp quang đến hộ gia đình)\\
+    GFLOPs & Giga Floating-point Operations per Second (Tỷ phép tính dấu phẩy động/giây)\\
+    HD & High Definition (Độ phân giải cao)\\
+    HEVC & High Efficiency Video Coding (Chuẩn nén H.265)\\
     HLS & HTTP Live Streaming\\
-    HTTP & Hypertext Transfer Protocol\\
-    HTTPS & Hypertext Transfer Protocol Secure\\
+    HTTP / HTTPS & Hypertext Transfer Protocol / Secure\\
+    IAT & Inter-Arrival Time (Khoảng thời gian giữa các gói đến liên tiếp)\\
     ICMP & Internet Control Message Protocol\\
-    IDS & Intrusion Detection System\\
+    IDS / IPS & Intrusion Detection System / Intrusion Prevention System (Phát hiện / Ngăn chặn xâm nhập)\\
     IEEE & Institute of Electrical and Electronics Engineers\\
-    IFG & Interframe Gap\\
-    IOS & Internetwork Operating System\\
-    IoT & Internet of Things\\
-    IP & Internet Protocol\\
-    IPS & Intrusion Prevention System\\
-    IPv4 & Internet Protocol version 4\\
-    IPv6 & Internet Protocol version 6\\
-    LAN & Local Area Network\\
-    LLQ & Low Latency Queuing\\
-    MAC & Media Access Control\\
+    IETF & Internet Engineering Task Force\\
+    IFG & Interframe Gap (Khoảng cách giữa các khung)\\
+    IOS & Internetwork Operating System (Hệ điều hành thiết bị mạng Cisco)\\
+    IoT & Internet of Things (Internet vạn vật)\\
+    IP / IPv4 & Internet Protocol / Internet Protocol version 4\\
+    JPEG / MJPEG & Joint Photographic Experts Group / Motion JPEG\\
+    KPI & Key Performance Indicator (Chỉ số hiệu năng mục tiêu)\\
+    LAN / WAN & Local Area Network / Wide Area Network\\
+    LLQ & Low Latency Queuing (Hàng đợi độ trễ thấp)\\
+    MAC & Media Access Control (Địa chỉ điều khiển truy nhập môi trường)\\
+    ML & Machine Learning (Học máy)\\
     MQTT & Message Queuing Telemetry Transport\\
-    MTU & Maximum Transmission Unit\\
-    NAS & Network Attached Storage\\
-    NAT & Network Address Translation\\
-    NIST & National Institute of Standards and Technology\\
-    NISTIR & NIST Interagency or Internal Report\\
-    NTP & Network Time Protocol\\
-    NVR & Network Video Recorder\\
+    MTU & Maximum Transmission Unit (Đơn vị truyền tải tối đa)\\
+    NAS / NAT & Network Attached Storage / Network Address Translation\\
+    NIST / NISTIR & National Institute of Standards and Technology / Interagency Report\\
+    NTP & Network Time Protocol (Giao thức đồng bộ thời gian mạng)\\
+    NVR & Network Video Recorder (Đầu ghi hình mạng)\\
+    ONNX & Open Neural Network Exchange\\
     ONVIF & Open Network Video Interface Forum\\
-    OSI & Open Systems Interconnection\\
-    P2P & Peer-to-Peer\\
-    PC & Personal Computer\\
-    PDU & Protocol Data Unit\\
-    PMF & Protected Management Frames\\
-    PoE & Power over Ethernet\\
-    PQ & Priority Queuing\\
+    OSI & Open Systems Interconnection (Mô hình kết nối các hệ thống mở)\\
+    P2P / P95 & Peer-to-Peer / 95th Percentile (Phân vị thứ 95)\\
+    PC & Personal Computer (Máy tính cá nhân)\\
+    PDU & Protocol Data Unit (Đơn vị dữ liệu giao thức)\\
+    PoE & Power over Ethernet (Cấp nguồn qua cáp mạng)\\
     QCVN & Quy chuẩn kỹ thuật quốc gia\\
-    QoS & Quality of Service\\
-    REST & Representational State Transfer\\
+    QoS & Quality of Service (Chất lượng dịch vụ)\\
     RFC & Request for Comments\\
-    RST & Reset (TCP Flag)\\
-    RTCP & Real-Time Transport Control Protocol\\
-    RTMP & Real-Time Messaging Protocol\\
-    RTP & Real-Time Transport Protocol\\
-    RTSP & Real-Time Streaming Protocol\\
-    RTSPS & Real-Time Streaming Protocol Secure\\
-    RTT & Round-Trip Time\\
-    SAE & Simultaneous Authentication of Equals\\
-    SFD & Start Frame Delimiter\\
-    SRTP & Secure Real-Time Transport Protocol\\
-    SSID & Service Set Identifier\\
-    TCP & Transmission Control Protocol\\
-    TLS & Transport Layer Security\\
-    TTL & Time to Live\\
-    UDP & User Datagram Protocol\\
+    RST & Reset (Cờ thiết lập lại kết nối TCP)\\
+    RTCP / RTP & Real-Time Transport Control Protocol / Real-Time Transport Protocol\\
+    RTMP / RTSP & Real-Time Messaging Protocol / Real-Time Streaming Protocol\\
+    RTT & Round-Trip Time (Thời gian khứ hồi)\\
+    SAE & Simultaneous Authentication of Equals (Xác thực WPA3)\\
+    SD & Secure Digital (Thẻ nhớ)\\
+    SFD & Start Frame Delimiter (Dấu bắt đầu khung)\\
+    SPAN & Switched Port Analyzer (Phản chiếu cổng switch)\\
+    SRTP / RTSPS & Secure RTP / Secure RTSP\\
+    SSID & Service Set Identifier (Tên mạng không dây)\\
+    SYN & Synchronize (Cờ thiết lập kết nối TCP)\\
+    TCP / UDP & Transmission Control Protocol / User Datagram Protocol\\
+    TLS & Transport Layer Security (Bảo mật tầng giao vận)\\
+    TTD / TTM & Time-to-Detect / Time-to-Mitigate (Thời gian phát hiện / cô lập)\\
+    TTL & Time to Live (Thời gian tồn tại)\\
     UPnP & Universal Plug and Play\\
-    VBR & Variable Bit Rate\\
-    VLAN & Virtual Local Area Network\\
-    VPN & Virtual Private Network\\
-    WAN & Wide Area Network\\
-    WFQ & Weighted Fair Queuing\\
-    WPA & Wi-Fi Protected Access\\
-    WPA2 & Wi-Fi Protected Access 2\\
-    WPA3 & Wi-Fi Protected Access 3\\
+    VLAN & Virtual Local Area Network (Mạng cục bộ ảo)\\
+    VMS & Video Management System (Phần mềm quản lý video)\\
+    VPN & Virtual Private Network (Mạng riêng ảo)\\
+    WPA2 / WPA3 & Wi-Fi Protected Access 2 / 3\\
+    YOLO & You Only Look Once (Mô hình nhận diện đối tượng YOLOv8n)\\
 \end{longtable}

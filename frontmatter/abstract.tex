@@ -1,19 +1,27 @@
+%!TEX root = ../MI4060_Report.tex
+%!TEX program = xelatex
+%!TEX encoding = UTF-8 Unicode
+
+{\sloppy
 \chapter*{Tóm tắt nội dung báo cáo}
 \addcontentsline{toc}{chapter}{\bfseries Tóm tắt nội dung báo cáo}
 
-Sự phát triển mạnh mẽ của công nghệ Internet of Things (IoT) đã thúc đẩy làn sóng phổ cập các thiết bị thông minh và hệ thống camera an ninh trong các hộ gia đình. Tuy nhiên, phần lớn các hạ tầng mạng gia đình hiện nay vẫn vận hành theo mô hình mạng phẳng, nơi toàn bộ máy tính cá nhân, điện thoại thông minh, cảm biến và camera giám sát đều cùng chia sẻ một miền quảng bá và kết nối chung qua một điểm truy cập không dây (AP). Kiến trúc truyền thống này bộc lộ hai rủi ro lớn: suy giảm hiệu năng do xung đột tần số và nghẽn băng thông khi camera truyền tải luồng video liên tục, và nguy cơ mất an toàn thông tin nghiêm trọng khi các thiết bị IoT giá rẻ tồn tại nhiều lỗ hổng bảo mật, dễ bị xâm nhập và lợi dụng làm bàn đạp tấn công leo thang sang các thiết bị cá nhân nhạy cảm trong mạng nội bộ.
+Sự phổ cập nhanh chóng của các thiết bị Internet of Things (IoT) và camera giám sát độ phân giải cao trong hộ gia đình đặt ra hai thách thức lớn trên kiến trúc mạng cục bộ (LAN) phẳng truyền thống: suy giảm hiệu năng truyền video do cạnh tranh băng thông và rủi ro mất an toàn thông tin từ thiết bị IoT cấu hình yếu. Báo cáo này trình bày thiết kế và kiểm chứng một giải pháp bảo vệ và tối ưu toàn diện gồm hai phần chính.
 
-Báo cáo môn học MI4060 này nghiên cứu, thiết kế và triển khai giải pháp mạng phân đoạn nhằm tối ưu hóa hiệu năng và thiết lập cơ chế bảo mật phân vùng toàn diện cho hệ sinh thái thiết bị IoT và camera gia đình. Về mặt kiến trúc, hệ thống áp dụng kỹ thuật mạng cục bộ ảo (VLAN) và chia mạng con để phân tách độc lập ba vùng mạng chức năng: Vùng thiết bị tin cậy (VLAN 10) dành cho máy tính và điện thoại cá nhân; Vùng thiết bị IoT (VLAN 20) dành riêng cho camera an ninh và cảm biến; Vùng khách (VLAN 30) dành cho khách vãng lai. Về mặt tối ưu hóa hiệu năng, cơ chế quản lý chất lượng dịch vụ (QoS) được cấu hình trên router biên nhằm phân loại hàng đợi và ưu tiên băng thông cho các luồng video thời gian thực từ camera, hạn chế tối đa hiện tượng trễ và mất gói tin. Về mặt an ninh, hệ thống áp dụng tường lửa kiểm soát trạng thái kết hợp danh sách kiểm soát truy cập (ACL) theo nguyên tắc mặc định từ chối, cô lập hoàn toàn lưu lượng từ vùng IoT và vùng khách sang vùng tin cậy, đồng thời triển khai chuẩn mã hóa không dây WPA3-Personal.
+Chương~1 hệ thống hóa cơ sở lý thuyết về giao thức truyền video, phân vùng mạng cục bộ ảo (VLAN), chất lượng dịch vụ (QoS) phân biệt (DiffServ) và danh sách kiểm soát truy cập mở rộng (Extended ACL). Chương~2 trình bày khảo sát thực trạng tại Việt Nam, thiết kế mô hình mạng phân đoạn 3 VLAN (\texttt{TRUSTED 10}, \texttt{CAMERA 20}, \texttt{GUEST 30}) trên Cisco Packet Tracer, đồng thời tích hợp hai mở rộng trí tuệ nhân tạo tại nút biên \texttt{NVR\_Server} (\texttt{192.168.10.20}):
+\begin{enumerate}
+    \item \textbf{Mở rộng AI số 1 (ML-IDS/IPS: LightGBM + Isolation Forest):} Nhận biết và cô lập động camera bị chiếm quyền trong 1,01--2,06~giây.
+    \item \textbf{Mở rộng AI số 2 (Edge AI YOLOv8n ONNX 416px \& Context-Aware QoS):} Hợp nhất trên pipeline JPEG/UDP 60~giây dưới nghẽn 10,0~Mbps (tải nền CBR 6--7~Mbps), bảo toàn 0,00\% mất gói, 900/900 khung hình hoàn chỉnh, độ trễ một chiều 5,24~ms và giảm 74,91\% băng thông và dung lượng lưu trữ.
+\end{enumerate}
 
-Kết quả thử nghiệm thực tế trên mô hình thử nghiệm cho thấy kiến trúc mạng đề xuất cải thiện rõ rệt chỉ số thời gian khứ hồi (RTT), duy trì thông lượng ổn định và giảm thiểu tỷ lệ mất gói tin cho luồng camera giám sát dưới tải lưu lượng cao. Đồng thời, các bài thử nghiệm quét cổng và mô phỏng xâm nhập chứng minh hệ thống cô lập triệt để các thiết bị IoT, ngăn chặn thành công các nguy cơ leo thang đặc quyền và rò rỉ dữ liệu cá nhân trong gia đình.
-
-\vspace{-3mm}
+\vspace{2mm}
 \hspace{0.5\textwidth}
 \begin{minipage}{0.5\textwidth}
 	\noindent\begin{center}
-		\vspace{1cm}
-		\textit{Hà Nội, ngày 01 tháng 01 năm 2027} \\
-		Nhóm sinh viên thực hiện\\ \vspace{1.5cm}
+		\vspace{0.6cm}
+		\textit{Hà Nội, tháng 12 năm 2026} \\
+		Nhóm sinh viên thực hiện\\ \vspace{1.2cm}
 		\textbf{Nhóm 12}
-	\end{center}	
+	\end{center}
 \end{minipage}
+\par}

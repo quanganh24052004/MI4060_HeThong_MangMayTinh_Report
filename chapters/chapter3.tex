@@ -1,5 +1,237 @@
 %!TEX root = ../MI4060_Report.tex
-% Lưu ý: Theo đề cương chi tiết của học phần MI4060 (.doc/hệ thống mạng máy tính (1).pdf),
-% nội dung phân tích thiết kế, cài đặt mô hình thử nghiệm và đánh giá thực nghiệm
-% được tích hợp toàn bộ trong CHƯƠNG 2: PHÂN TÍCH THIẾT KẾ, CÀI ĐẶT VÀ ĐÁNH GIÁ THỰC NGHIỆM (chapters/chapter2.tex).
-% File chapter3.tex này được tạm thời đóng và không input vào MI4060_Report.tex.
+%!TEX program = xelatex
+%!TEX encoding = UTF-8 Unicode
+
+\chapter{Cài đặt thực nghiệm và đánh giá module Edge AI (YOLOv8n) điều phối luồng và QoS dưới nghẽn (Hướng 2)}
+\label{chap:cai-dat-edge-ai-qos}
+
+\section{Đặt vấn đề mở rộng từ mô hình cơ sở và kiến trúc tích hợp Hướng 2}
+\label{sec:dat-van-de-huong-2}
+
+\subsection{Những khoảng trống kỹ thuật cần giải quyết từ Chương 1 và Chương 2}
+\label{subsec:khoang-trong-ky-thuat}
+
+Qua mô hình Cisco Packet Tracer ở Chương 2 (Bảng 2.2.10), nhóm đã hoàn thiện 3 VLAN (10 \texttt{TRUSTED}, 20 \texttt{CAMERA}, 30 \texttt{GUEST}), tách cổng \texttt{Gi0/1} (Access VLAN 10 nối \texttt{Switch3}/\texttt{NVR\_Server} \texttt{192.168.10.20}) và \texttt{Gi0/0} (Trunk 802.1Q cho VLAN 20, 30; native 998), cấu hình \texttt{CAMERA\_IN\_V2} / \texttt{GUEST\_IN\_V2} (Bảng 2.2.5) và xác nhận 100 gói \texttt{ping} ICMP đạt 0\% mất gói, RTT trung bình 31~ms (\texttt{IoT0}) và 26~ms (\texttt{IoT1}, đạt $< 50$~ms điều kiện thường theo Bảng 2.2.9). Tuy nhiên, đối chiếu với Bảng~\ref{tab:yeu-cau-ky-thuat} (Bảng 2.1.4 theo đề mục khảo sát) và Bảng 2.2.10, hệ thống còn ba hạn chế cốt lõi:
+
+\begin{enumerate}
+    \item \textbf{Chưa kiểm chứng QoS khi liên kết 10~Mbps bão hòa và chưa có video thực:} Ở mục 2.2.2e (Bảng 2.2.8), tổng tải UDP thử nghiệm mới đạt 1,23--1,24~Mbps, chưa làm bão hòa liên kết 10~Mbps nên cả hai trạng thái QoS đều mất 0\% gói. Do đó, mục tiêu \textit{``RTT $< 20$~ms, mất gói $< 0{,}5\%$ khi tải nền bão hòa''} (Bảng 2.2.10; và $\le 20$~ms, $\le 1\%$ ở Bảng~\ref{tab:yeu-cau-ky-thuat}) vẫn ở trạng thái \textit{``Chưa đánh giá''}; Packet Tracer cũng chưa tạo được video thực để đo vỡ khung tại \texttt{NVR\_Server}.
+    \item \textbf{Nguy cơ rớt gói hàng loạt của Static QoS 30\% khi đường truyền còn 10~Mbps:} Trên mô hình chính 100~Mbps, LLQ 30\% (30~Mbps) dư sức chứa 10,16~Mbps (mục 2.2.2d, Bảng 2.2.7). Nhưng khi liên kết thu hẹp về 10,0~Mbps, trần 30\% chỉ còn 3,0~Mbps; theo bộ kiểm soát lưu lượng ngầm định của LLQ (Mục~\ref{subsec:quan-ly-chat-luong-dich-vu-qos},~\cite{cisco_ios_qos_llq}), hai camera 1080p phát \texttt{main-stream} 24/7 (8,192~Mbps thuần; 8,47--8,67~Mbps kèm overhead 82~byte) sẽ bị cắt gói hàng loạt khi tranh chấp.
+    \item \textbf{Lãng phí băng thông và lưu trữ \texttt{NVR\_Server} lúc cảnh tĩnh:} Nhu cầu gia đình (Mục~\ref{subsec:khao-sat-thuc-trang}) cần phát hiện sự kiện thay vì truyền và ghi \texttt{main-stream} 24/7, nhưng phát hiện chuyển động đơn thuần dễ báo giả do xe cộ, lá cây rung hoặc ánh sáng.
+\end{enumerate}
+
+\subsection[Kiến trúc hệ thống tích hợp Hướng 2 --- Edge AI (YOLOv8n) và Context-Aware QoS]{Kiến trúc hệ thống tích hợp Hướng 2 ---\protect\\ Edge AI (YOLOv8n) và Context-Aware QoS}
+\label{subsec:kien-truc-huong-2}
+
+Mô-đun Hướng 2 ứng dụng Trí tuệ nhân tạo (AI) biên sử dụng trực tiếp mô hình học sâu tiền huấn luyện \textbf{YOLOv8n} (thuộc họ You Only Look Once -- YOLO, chuẩn Open Neural Network Exchange -- ONNX, kích thước 416px) tích hợp tại \texttt{NVR\_Server} (\texttt{192.168.10.20}) mà vẫn giữ nguyên quy hoạch VLAN, IP và ACL của Chương 2 (Hình~\ref{fig:kien-truc-edge-ai-qos}). Việc sử dụng mô hình tiền huấn luyện nhẹ chuẩn công nghiệp giúp loại bỏ khâu tự huấn luyện trên dữ liệu tổng hợp, đồng thời tổng quát hóa tốt trên video camera thực tế đa góc quay.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/hinh_3_1_kien_truc_edge_ai_qos.png}
+\caption{Kiến trúc Edge AI (YOLOv8n) điều phối luồng video và Context-Aware QoS tích hợp trên hạ tầng Chương 2 (Hướng 2)}
+\label{fig:kien-truc-edge-ai-qos}
+\end{figure}
+
+Cơ chế khép kín ba bước giữa tầng ứng dụng và tầng mạng hoạt động như sau:
+\begin{itemize}
+    \item \textbf{Bước 1 --- Phân tích ngữ cảnh tại \texttt{NVR\_Server} (\texttt{192.168.10.20}):} Luồng từ \texttt{IoT0} (\texttt{192.168.20.10}) và \texttt{IoT1} (\texttt{192.168.20.11}) qua \texttt{Router0} (\texttt{Gi0/0.20} $\rightarrow$ \texttt{Gi0/1}) tới đích duy nhất \texttt{NVR\_Server} qua dải UDP 50000--50003 (\texttt{CAMERA\_\allowbreak IN\_\allowbreak V2}, Bảng 2.2.5). YOLOv8n lọc lớp \texttt{person} theo bộ dữ liệu Common Objects in Context (COCO) với mã \texttt{ID 0}~\cite{lin2014coco} kèm \textit{hysteresis} 1,5--2,5~giây để phân biệt trạng thái \texttt{IDLE} và \texttt{EVENT: PERSON}; \texttt{PC0} xem qua \texttt{NVR\_Server} nội bộ trong VLAN 10 (\texttt{Switch3} tầng 2).
+    \item \textbf{Bước 2 --- Điều phối luồng và gán DSCP:} \texttt{NVR\_Server} gửi lệnh chuyển luồng qua RTSP TCP 554 (\texttt{established} trong \texttt{CAMERA\_\allowbreak IN\_\allowbreak V2}; nếu dùng ONVIF/\allowbreak HTTPS thật cần mở thêm TCP 443 \texttt{established}). Lúc \texttt{IDLE}, phát \texttt{sub-stream} (0,512~Mbps, DSCP lớp Assured Forwarding 41 -- AF41 = 34); lúc \texttt{EVENT}, chỉ camera có người nâng lên \texttt{main-stream} (4,096~Mbps theo Bảng~\ref{tab:thong-so-bitrate-fpt}, DSCP lớp Expedited Forwarding -- EF = 46).
+    \item \textbf{Bước 3 --- Phân lớp QoS kèm Trust Boundary trên \texttt{Gi0/1} (Access VLAN 10):} Chính sách \texttt{router\_\allowbreak cisco2911\_\allowbreak ai\_\allowbreak ready.cfg} dùng \texttt{class-map match-all} kết hợp ACL \texttt{CAMERA\_\allowbreak QOS\_\allowbreak V2} và DSCP để chống giả mạo nhãn EF~\cite{cisco_ios_qos_llq}:
+    \begin{itemize}
+        \item \texttt{CAMERA\_\allowbreak EVENT\_\allowbreak MAIN} (ACL + EF): LLQ \texttt{priority percent 50} (5,0~Mbps trên liên kết 10~Mbps; khi mở rộng 65\% + 15\% = 80\% cần thêm lệnh \texttt{max-reserved-bandwidth 80}).
+        \item \texttt{CAMERA\_\allowbreak IDLE\_\allowbreak SUB} (ACL + AF41): CBWFQ tách riêng \texttt{bandwidth percent 15} (1,5~Mbps).
+        \item \texttt{class-default}: Lưu lượng nền VLAN 10 (\texttt{fair-queue}). \textit{Lưu ý:} Ở mức 10,0~Mbps, chính sách tối ưu cho 1 camera có sự kiện (4,608~Mbps); nếu 2 camera cùng phát \texttt{main-stream} (8,192~Mbps), trần LLQ 50\% sẽ cắt gói để bảo vệ VLAN 10.
+    \end{itemize}
+\end{itemize}
+
+\section{Thiết kế và cài đặt môi trường thực nghiệm}
+\label{sec:thiet-ke-cai-dat-huong-2}
+
+Toàn bộ thực nghiệm Hướng 2 được cài đặt bằng \textbf{Python 3.11} (ONNX Runtime 1.21.1, Ultralytics YOLOv8, OpenCV 4.9.0, Flask 3.0.2, NumPy 2.4.6) xoay quanh một mô hình AI thống nhất là \textbf{YOLOv8n} (\texttt{yolov8n.onnx}, $416\times416$) như liệt kê trong Bảng~\ref{tab:danh-muc-mo-dun-huong-2}.
+
+\begin{table}[H]
+\centering
+\caption{Danh mục các mô-đun phần mềm cài đặt cho Hướng 2 (thống nhất trên YOLOv8n)}
+\label{tab:danh-muc-mo-dun-huong-2}
+\fontsize{9pt}{12pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.1cm}|>{\raggedright\arraybackslash}p{4.3cm}|L|}
+\hline
+\textbf{Thành phần} & \textbf{Tệp mã nguồn / Cấu hình} & \textbf{Chức năng chính} \\ \hline
+Bộ lập lịch QoS & \texttt{network\_\allowbreak simulator.py} & \texttt{EgressQoSScheduler} mô phỏng cổng \texttt{Gi0/1} (10,0~Mbps trên 1 dây vật lý chung, đệm 64~KB, token bucket LLQ, đo trễ 1 chiều UDP, mất gói, jitter RFC 3550) \\ \hline
+Tầng 1 (Benchmark AI \& Mô phỏng 60s) & \texttt{edge\_\allowbreak ai\_\allowbreak qos.py} & Đánh giá YOLOv8n so với \textit{Motion-only} trên 2 video thực tế (130,1s và 25,0s); mô phỏng 60s (16.698--51.240 gói UDP) điều phối theo trace thật của YOLOv8n dưới tải nền 6--7~Mbps \\ \hline
+Tầng 2 (UDP thời gian thực) & \texttt{realtime\_\allowbreak qos\_\allowbreak pipeline.py} & \texttt{EdgePersonDetector} (YOLOv8n ONNX) nhận diện trên khung hình gốc từ Webcam/Video, \textit{letterbox} hiển thị, phân mảnh Joint Photographic Experts Group (JPEG) qua UDP socket \texttt{127.0.0.1} vào \texttt{RealtimeQoSSimulator} (10,0~Mbps) và tái lắp ráp cho Viewer \\ \hline
+Web Dashboard \& Test & \texttt{demo\_\allowbreak edge\_\allowbreak ai\_\allowbreak qos\_\allowbreak webcam.py}, \texttt{test\_\allowbreak video\_\allowbreak stream\_\allowbreak qos.py} & Giao diện web (chọn thư viện video, tua lại 0s, reset cửa sổ đo, biểu đồ bảo toàn liên kết \texttt{Gi0/1} cùng mốc 20~ms, chỉ báo đối chiếu \textit{Motion-only}, tải lên \texttt{/api/upload\_video}) và kiểm thử tự động \\ \hline
+Cấu hình Cisco IOS & \texttt{router\_\allowbreak cisco2911\_\allowbreak ai\_\allowbreak ready.cfg} & Cấu hình \texttt{Gi0/1} Access VLAN 10, \texttt{CAMERA\_\allowbreak IN\_\allowbreak V2} / \texttt{GUEST\_\allowbreak IN\_\allowbreak V2}, \texttt{CAMERA\_\allowbreak QOS\_\allowbreak V2} và \texttt{CAMERA\_\allowbreak AI\_\allowbreak ADAPTIVE\_\allowbreak QOS} \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Cấu hình bộ phát hiện sự kiện YOLOv8n}
+\label{subsec:cau-hinh-yolov8n}
+
+\begin{itemize}
+    \item \textbf{Mô hình Edge AI (YOLOv8n ONNX):} Sử dụng tệp \texttt{yolov8n.onnx}~\cite{jocher2023yolov8} (\textbf{3.151.904 tham số}, \textbf{3,7~GFLOPs} -- Giga Floating-Point Operations per Second, \textbf{12,14~MB}, suy luận trên Bộ xử lý trung tâm -- CPU thông qua ONNX Runtime), xử lý trực tiếp trên khung hình gốc ($416\times416$), lọc lớp \texttt{person} (COCO ID 0~\cite{lin2014coco}, ngưỡng tin cậy $\text{conf} = 0{,}28$) kèm \textit{hysteresis} 1,5~giây (video) hoặc 2,5~giây (webcam).
+\end{itemize}
+
+\subsection{Thiết lập kịch bản nghẽn mạng có kiểm soát và phân biệt thông số đo}
+\label{subsec:kich-ban-nghen-thong-so-do}
+
+Kế thừa mô hình 10~Mbps tại mục 2.2.2e, cổng \texttt{Gi0/1} (Access VLAN 10) được đặt ở tốc độ vật lý \textbf{10,0~Mbps}. Cần phân biệt rõ các thông số và phạm vi đo sau:
+
+\begin{itemize}
+    \item \textbf{Bitrate thuần, băng thông thiết kế 10,16~Mbps và liên kết nghẽn 10,0~Mbps:} Hai camera 1080p phát 8,192~Mbps thuần (4,096~Mbps/camera, Bảng~\ref{tab:thong-so-bitrate-fpt}); cộng 82~byte overhead trên trunk 802.1Q cho 8,47--8,67~Mbps (trên \texttt{Gi0/1} Access không thẻ 802.1Q là 78~byte $\approx 8{,}45$~Mbps) và 20\% dự phòng được $B_{\text{tk}} = 10{,}16$~Mbps (Mục~\ref{subsec:van-de-hieu-nang-mang}, Bảng 2.2.7). Mức \textbf{10,0~Mbps} ở Chương 3 là giới hạn thử nghiệm nghẽn; tải nền 6,0--7,0~Mbps hướng về \texttt{PC1} (\texttt{192.168.10.11}) giả lập lưu lượng WAN bằng \textbf{luồng CBR} \textit{(chưa mô phỏng cơ chế điều khiển tắc nghẽn TCP)} nhằm đẩy tổng tải vượt 10,0~Mbps.
+    \item \textbf{RTT ICMP (Bảng~\ref{tab:yeu-cau-ky-thuat}, 2.2.9--2.2.10) so với Độ trễ 1 chiều UDP (Chương 3):} Bảng 2.2.9 đo \textbf{RTT 2 chiều ICMP toàn tuyến} lúc rỗi 100~Mbps (26--31~ms); còn Chương 3 đo \textbf{độ trễ 1 chiều gói UDP} tại riêng nút nghẽn \texttt{Gi0/1} (không gồm Wi-Fi và nén/hiển thị theo Mục~\ref{subsec:van-de-hieu-nang-mang}), kèm mất gói và jitter RFC 3550.
+\end{itemize}
+
+Ba phương án đối chiếu được thiết lập gồm:
+\begin{itemize}
+    \item \textbf{(A) No QoS:} Hàng đợi vào trước ra trước (FIFO) dùng chung, 2 camera phát \texttt{main-stream} 24/7.
+    \item \textbf{(B) Static QoS 30\%:} Chính sách \texttt{CAMERA\_PRIORITY\_V2} ở Chương 2 với 2 camera phát \texttt{main-stream} 24/7 qua LLQ trần 3,0~Mbps.
+    \item \textbf{(C) AI-Adaptive + Context QoS:} Phát \texttt{sub-stream} 0,512~Mbps gắn nhãn AF41 lúc cảnh tĩnh; nâng camera có người lên \texttt{main-stream} 4,096~Mbps gắn nhãn EF theo YOLOv8n.
+\end{itemize}
+
+\section{Kết quả thực nghiệm và đánh giá}
+\label{sec:ket-qua-thuc-nghiem-huong-2}
+
+\subsection{Đánh giá hiệu năng nhận diện của YOLOv8n trên video camera thực tế}
+\label{subsec:danh-gia-nhan-dien-yolov8n}
+
+YOLOv8n (ONNX 416px) được đối chiếu với \textit{Motion-only} (Frame Differencing) trên hai video thực tế: \textbf{Video an ninh cổng/sân} (\texttt{1796415640\_\allowbreak Video\_\allowbreak tu\_\allowbreak camera\_\allowbreak an\_\allowbreak ninh.mp4}, 1.951 khung hình, 130,1~giây, 15~FPS) và \textbf{Video giao thông ngoài trời} (\texttt{1796607937\_\allowbreak ...\allowbreak AI\_\allowbreak Traffic\_\allowbreak Demo...\allowbreak mp4}, 749 khung hình, 25,0~giây, 30~FPS, nhiều xe cộ di chuyển liên tục), tổng hợp trong Bảng~\ref{tab:benchmark-yolov8n-motion} và minh họa ở Hình~\ref{fig:trang-thai-yolov8n}.
+
+\begin{table}[H]
+\centering
+\caption{Benchmark hiệu năng YOLOv8n (ONNX 416px) so với Motion-only trên hai tệp video thực tế}
+\label{tab:benchmark-yolov8n-motion}
+\fontsize{8.5pt}{11.5pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.7cm}|>{\raggedright\arraybackslash}p{2.25cm}|>{\raggedright\arraybackslash}p{2.45cm}|>{\centering\arraybackslash}p{1.65cm}|>{\centering\arraybackslash}p{1.75cm}|>{\centering\arraybackslash}p{1.2cm}|L|}
+\hline
+\textbf{Dữ liệu video thực tế} & \textbf{Bộ phát hiện} & \textbf{Khung hình kích hoạt / Tổng (\%)} & \textbf{Độ tin cậy trung bình} & \textbf{Suy luận trung bình (ms)} & \textbf{P95 (ms)} & \textbf{Tốc độ (FPS)} \\ \hline
+\textbf{Video an ninh} (130,1s, $720\times810$) & Motion-only (Frame Diff) & 136 / 1.951 (6,97\%) & --- & 0,309 & --- & 3.236,2 \\ \hline
+\textbf{Video an ninh} (130,1s, $720\times810$) & \textbf{Edge AI (YOLOv8n ONNX)} & \textbf{210 / 1.951 (10,76\%)} & \textbf{0,550} & \textbf{11,22} & \textbf{13,31} & \textbf{89,1} \\ \hline
+\textbf{Video giao thông} (25,0s, 1080p) & Motion-only (Frame Diff) & \textbf{719 / 749 (95,99\%)} & --- & 0,367 & --- & 2.724,8 \\ \hline
+\textbf{Video giao thông} (25,0s, 1080p) & \textbf{Edge AI (YOLOv8n ONNX)} & \textbf{222 / 749 (29,64\%)} & \textbf{0,402} & \textbf{11,34} & \textbf{12,67} & \textbf{88,2} \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/hinh_3_2_trang_thai_yolov8n.png}
+\caption{Các trạng thái nhận diện của YOLOv8n trên video an ninh thực tế: (trái) cảnh tĩnh IDLE; (giữa) Motion=ON do nhiễu trước khi có người nhưng YOLOv8n lọc giữ AF41; (phải) phát hiện người kích hoạt Main-stream + DSCP EF}
+\label{fig:trang-thai-yolov8n}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Khắc phục hai nhược điểm của Motion-only:} Trên Video an ninh, \textit{Motion-only} bỏ sót nhiều khung người di chuyển chậm (136 so với 210 khung của YOLOv8n) nhưng lại báo giả tại giây 5--6 trước khi người vào khung (Hình~\ref{fig:trang-thai-yolov8n}, giữa). Trên Video giao thông, \textit{Motion-only} báo động \textbf{95,99\%} khung hình, còn YOLOv8n lọc bỏ \textbf{69,1\% số khung báo động do xe cộ} (giữ \textbf{70,4\%} tổng thời lượng ở trạng thái \texttt{IDLE}) và chỉ kích hoạt đúng \textbf{29,64\%} khung có người, đạt tốc độ \textbf{88,2--89,1~FPS} (11,22--11,34~ms/khung, P95 $\le 13{,}31$~ms) trên CPU.
+\end{itemize}
+
+\subsection{Kết quả điều phối băng thông và QoS dưới nghẽn 60 giây (Tầng 1)}
+\label{subsec:ket-qua-qos-60s-tang1}
+
+Kịch bản 60 giây lấy trực tiếp chuỗi sự kiện thật của YOLOv8n trên 60 giây đầu của Video an ninh (\texttt{1796415640\_\allowbreak Video\_\allowbreak tu\_\allowbreak camera\_\allowbreak an\_\allowbreak ninh.mp4} với \textit{hysteresis} $= 1{,}5$s: \texttt{IoT0} kích hoạt \texttt{EVENT} tại $t = 6\text{--}10$s (5s) và $t = 46\text{--}59$s (14s), tổng \textbf{19/60~giây}; \textbf{41/60~giây} còn lại ở \texttt{IDLE}; \texttt{IoT1} giữ \texttt{sub-stream}). Tải nền CBR hướng về VLAN 10 chạy 6,0~Mbps (0--44s) và tăng lên đỉnh 7,0~Mbps (45--59s, trùng pha \texttt{EVENT} 46--59s; trung bình 6,252~Mbps), tạo ra các pha nghẽn 10,608~Mbps (6--10s) và đỉnh 11,608~Mbps $> 10{,}0$~Mbps (46--59s). \texttt{EgressQoSScheduler} lập lịch hai hàng đợi trên \textbf{một đồng hồ vật lý chung (\texttt{link\_free\_time})} tại 10,0~Mbps (Bảng~\ref{tab:ket-qua-qos-60s-tang1}, Hình~\ref{fig:bang-thong-60s} và Hình~\ref{fig:doi-chieu-3-phuong-an}).
+
+\begin{table}[H]
+\centering
+\caption{Kết quả hiệu năng 3 phương án QoS qua cổng Gi0/1 (10,0~Mbps) theo trace YOLOv8n 60 giây dưới tải nền 6--7~Mbps (16.698--51.240 gói UDP)}
+\label{tab:ket-qua-qos-60s-tang1}
+\fontsize{7.5pt}{10pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{2pt}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.05cm}|>{\raggedright\arraybackslash}p{1.65cm}|>{\raggedright\arraybackslash}p{1.85cm}|>{\centering\arraybackslash}p{1.15cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{1.05cm}|>{\centering\arraybackslash}p{0.95cm}|>{\centering\arraybackslash}p{1.35cm}|L|}
+\hline
+\textbf{Phương án triển khai} & \textbf{Cam phát / nhận (Mbps)} & \textbf{Tổng tải qua Gi0/1 (Mbps)} & \textbf{Mất gói Cam (\%)} & \textbf{Trễ 1 chiều UDP trung bình (ms)} & \textbf{Trễ P95 (ms)} & \textbf{Jitter (ms)} & \textbf{Mất gói nền VLAN 10 (\%)} & \textbf{Đánh giá đáp ứng} \\ \hline
+\textbf{No QoS} (FIFO, Main 24/7) & 8,198 / 6,307 & 10,008 \textit{(6,307 + 3,701)} & \textbf{22,89} & \textbf{52,09} & 53,18 & 0,60 & \textbf{40,81} & Không đạt (tràn cả 2 lớp) \\ \hline
+\textbf{Static QoS 30\%} (Ch.2) & 8,198 / 3,003 & 9,252 \textit{(3,003 + 6,249)} & \textbf{62,83} & 2,84 & 3,44 & 0,41 & 0,06 & Không đạt (rớt gói cam nặng) \\ \hline
+\textbf{AI-Adaptive + Context QoS} & \textbf{2,157 / 2,157} \textit{(-73,69\%)} & \textbf{7,996} \textit{(2,157 + 5,839)} & \textbf{0,00} & \textbf{2,72} \textit{(EF: 2,95)} & 3,46 & 0,42 & \textbf{6,62} & \textbf{Đạt toàn diện cho Camera} \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/hinh_3_3_bang_thong_60s.png}
+\caption{Diễn biến băng thông camera 60 giây theo sự kiện YOLOv8n: Main-stream cố định (8,19~Mbps) so với AI-Adaptive Stream}
+\label{fig:bang-thong-60s}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/hinh_3_4_doi_chieu_3_phuong_an.png}
+\caption{Đối chiếu mất gói, độ trễ một chiều UDP trung bình và jitter giữa 3 phương án khi nghẽn mạng}
+\label{fig:doi-chieu-3-phuong-an}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Bảo toàn băng thông 10,0~Mbps:} Tổng thông lượng qua \texttt{Gi0/1} không vượt ngưỡng vật lý (\texttt{No QoS} bão hòa 10,008~Mbps do xả đuôi 64~KB tại giây 60; \texttt{Static QoS} đạt 9,252~Mbps; \texttt{AI-Adaptive} đạt 7,996~Mbps).
+    \item \textbf{No QoS và Static QoS 30\%:} Phương án \texttt{No QoS} làm mất \textbf{22,89\%} gói camera (11.731/\allowbreak 51.240), trễ 52,09~ms và rớt 40,81\% tải nền. Phương án \texttt{Static QoS 30\%} giữ trễ 2,84~ms và bảo vệ nền (0,06\%), nhưng bộ giới hạn 3,0~Mbps cắt \textbf{62,83\%} gói camera (32.192/\allowbreak 51.240).
+    \item \textbf{AI-Adaptive + Context QoS:} Tiết kiệm \textbf{73,69\%} băng thông và lưu trữ \texttt{NVR\_Server} ($8{,}198 \rightarrow 2{,}157$~Mbps). Trong 41s \texttt{IDLE}, cả camera và nền đều đạt 0,00\% mất gói; trong 19s \texttt{EVENT} quá tải (10,61--11,61~Mbps), LLQ giữ \textbf{0,00\% mất gói camera} (16.698/16.698 gói, trễ 1 chiều 2,72~ms; luồng EF 2,95~ms --- đạt $< 0{,}5\%$ theo Bảng 2.2.10 và $\le 1\%$ theo Bảng~\ref{tab:yeu-cau-ky-thuat}), phần dôi dư (6,62\% trung bình cả phiên) do \texttt{class-default} gánh (thấp hơn $6{,}2\times$ so với \texttt{No QoS}).
+\end{itemize}
+
+\subsection{Kiểm chứng thời gian thực qua UDP Socket trên Video an ninh và Dashboard (Tầng 2)}
+\label{subsec:kiem-chung-udp-socket-tang2}
+
+Chạy kịch bản tự động \texttt{test\_\allowbreak video\_\allowbreak stream\_\allowbreak qos.py} trên hệ thống truyền phát đa luồng (\texttt{demo\_\allowbreak edge\_\allowbreak ai\_\allowbreak qos\_\allowbreak webcam.py}) với \textbf{YOLOv8n (ONNX 416px)} qua UDP socket \texttt{127.0.0.1} (10,0~Mbps, nền 7,0~Mbps, bật \texttt{IoT1}). Theo dõi 17 giây đầu trên video an ninh thực tế (Hình~\ref{fig:dien-bien-17s-udp}): pha \texttt{IDLE} (1--6s) giữ 0,71--1,10~Mbps (trễ 5,73--5,89~ms); khi có người (7--10s), YOLOv8n nâng lên \texttt{MAIN-STREAM + EF} (2,01--4,67~Mbps, trễ 10,90--15,69~ms); hết 1,5~giây giữ trễ, luồng chuyển tiếp (11--12s: $3{,}48 \rightarrow 1{,}25$~Mbps) và hạ ổn định về \texttt{SUB-STREAM + AF41} (13--17s: 1,00--1,09~Mbps, trễ 5,73--5,86~ms), đạt \textbf{0,00\% mất gói toàn phiên}. Bảng~\ref{tab:doi-chieu-udp-socket-tang2} tổng hợp đối chiếu 3 chế độ trên cùng video.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/hinh_3_5_dien_bien_17s_udp.png}
+\caption{Diễn biến băng thông và độ trễ một chiều gói UDP trung bình trong 17 giây kiểm thử bằng YOLOv8n trên video thực tế}
+\label{fig:dien-bien-17s-udp}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Đối chiếu 3 chế độ QoS qua UDP Socket bằng YOLOv8n (Link 10,0~Mbps, nền $\approx 7{,}0$~Mbps). Giá trị trong ngoặc ở cột giảm băng thông tính theo trần 8,192~Mbps của hai camera 1080p}
+\label{tab:doi-chieu-udp-socket-tang2}
+\fontsize{7pt}{9.5pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.15cm}|>{\centering\arraybackslash}p{0.85cm}|>{\raggedright\arraybackslash}p{1.35cm}|>{\raggedright\arraybackslash}p{1.35cm}|>{\centering\arraybackslash}p{1.55cm}|>{\centering\arraybackslash}p{1.1cm}|>{\centering\arraybackslash}p{1.35cm}|>{\centering\arraybackslash}p{0.85cm}|>{\centering\arraybackslash}p{1.2cm}|L|}
+\hline
+\textbf{Chế độ kiểm thử trên video thực tế} & \textbf{AI (ms)} & \textbf{Cam phát / nhận (Mbps)} & \textbf{Nền phát / nhận (Mbps)} & \textbf{Giảm băng thông so với \texttt{no\_qos} (\%)} & \textbf{Mất gói Cam (\%)} & \textbf{Trễ 1 chiều UDP trung bình (ms)} & \textbf{Jitter (ms)} & \textbf{Frame IoT0 OK/Lỗi} & \textbf{Mất gói nền (\%)} \\ \hline
+\textbf{\texttt{ai\_adaptive}} \textit{(IDLE, $t=20$s)} & 10,67 & 1,00 / 1,00 & 6,92 / 6,92 & \textbf{87,2} \textit{(87,8)} & \textbf{0,00} & \textbf{5,79} & 1,40 & \textbf{21 / 0} & \textbf{0,00} \\ \hline
+\textbf{\texttt{ai\_adaptive}} \textit{(EVENT, $t=48$s)} & 10,56 & 4,69 / 4,69 & 6,84 / 5,10 & \textbf{40,1} \textit{(42,7)} & \textbf{0,00} & \textbf{14,39} & 3,25 & \textbf{22 / 0} & \textbf{25,36} \\ \hline
+\textbf{\texttt{no\_qos}} \textit{(Main 24/7, $t=48$s)} & 10,68 & 7,83 / 6,23 & 6,82 / 3,57 & 0,0 \textit{(mốc chuẩn)} & \textbf{20,35} & \textbf{56,71} & 2,25 & \textbf{16 / 6} & \textbf{47,71} \\ \hline
+\textbf{\texttt{static\_qos}} \textit{(30\%, $t=48$s)} & 11,26 & 7,95 / 3,00 & 6,88 / 6,88 & $\approx 0{,}0$ \textit{(3,0)} & \textbf{62,17} & 6,36 & 3,48 & \textbf{0 / 26} & 0,00 \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{\texttt{no\_qos}:} Tổng thông lượng bão hòa 9,80~Mbps ($6{,}23 + 3{,}57$), độ trễ vọt lên \textbf{56,71~ms}, mất \textbf{20,35\%} gói camera khiến \textbf{6/22} khung hình \texttt{IoT0} bị vỡ/đóng băng (16/22 OK), đồng thời làm rớt \textbf{47,71\%} tải nền VLAN 10.
+    \item \textbf{\texttt{static\_qos} (30\%):} Trần 3,0~Mbps cắt \textbf{62,17\%} gói camera, làm hỏng toàn bộ \textbf{26/26} khung hình (0/26 OK), gây đứng hình hoàn toàn tại Viewer.
+    \item \textbf{\texttt{ai\_adaptive}:} Bảo toàn \textbf{0,00\% mất gói camera (21/21 và 22/22 khung hình hoàn chỉnh)} ở cả \texttt{IDLE} ($7{,}92 \le 10$~Mbps, 0,00\% mất nền) lẫn \texttt{EVENT} (trễ 14,39~ms gồm \textit{micro-pacing} tầng ứng dụng, thấp hơn \textbf{$3{,}9\times$} so với \texttt{no\_qos}; tải nền hấp thụ phần quá tải 25,36\%, gần bằng một nửa mức 47,71\% của \texttt{no\_qos}). Giao diện Web Dashboard đã sửa hỗ trợ chọn nhanh video, chuyển Webcam thật và tải video qua \texttt{/api/upload\_video}.
+\end{itemize}
+
+\section{Đánh giá tổng hợp, hạn chế thực nghiệm và hướng phát triển}
+\label{sec:danh-gia-tong-hop-huong-2}
+
+\subsection{Đối chiếu mức độ hoàn thiện mục tiêu đề tài (Bảng~\ref{tab:yeu-cau-ky-thuat} và Bảng 2.2.10)}
+\label{subsec:doi-chieu-muc-tieu-huong-2}
+
+Bảng~\ref{tab:tong-hop-muc-tieu-huong-2} tổng hợp mức độ hoàn thiện các mục tiêu hiệu năng và QoS sau khi tích hợp mô-đun Hướng 2 so với kết quả mô hình cơ sở ở Chương 2.
+
+\begin{table}[H]
+\centering
+\caption{Tổng hợp mức độ hoàn thiện mục tiêu hiệu năng và QoS sau khi tích hợp Hướng 2}
+\label{tab:tong-hop-muc-tieu-huong-2}
+\fontsize{8.5pt}{11.5pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{4.8cm}|L|}
+\hline
+\textbf{Hạng mục} & \textbf{Chương 2 (Packet Tracer --- Bảng~\ref{tab:yeu-cau-ky-thuat}, Bảng 2.2.8--2.2.10)} & \textbf{Chương 3 (Mô-đun Hướng 2 --- YOLOv8n \& Context QoS)} \\ \hline
+Luồng video \& \texttt{NVR\_Server} & \texttt{NVR\_Server} (\texttt{192.168.10.20}) nhận 200 gói UDP (0,54~Mbps) & JPEG/UDP thật từ webcam/video; YOLOv8n điều phối tại \texttt{NVR\_Server} \\ \hline
+Băng thông ưu tiên ($\ge 15$~Mbps) & Đạt trên liên kết chính 100~Mbps (LLQ 30\% = 30~Mbps) & Thu hẹp \texttt{Gi0/1} về 10,0~Mbps để tạo nghẽn; trần động 5,0--6,5~Mbps \\ \hline
+QoS khi bão hòa 10~Mbps & Chưa đánh giá (Bảng 2.2.8 phát 1,23--1,24~Mbps) & Tải CBR 6--7~Mbps (tổng 10,6--15,2~Mbps $\le 10{,}0$ ra): No QoS mất 22,89\%, Static mất 62,83\% \\ \hline
+Mất gói camera ($\le 1\%$ / $< 0{,}5\%$) & Chưa đo bão hòa (0\% với 100 ping rỗi, Bảng 2.2.9) & \textbf{0,00\%} cả Tầng 1 (16.698 gói) và Tầng 2 (22/22 khung); nền 0\% (IDLE), 6,62\% trung bình ($> 10$~Mbps) \\ \hline
+Độ trễ (RTT ICMP vs 1 chiều UDP) & RTT 2 chiều ICMP toàn tuyến lúc rỗi (26--31~ms) & Trễ 1 chiều UDP tại \texttt{Gi0/1}: Tầng 1 \textbf{2,72--2,95~ms} ($-19\times$); Tầng 2 \textbf{5,79--14,39~ms} ($-3{,}9\times$) \\ \hline
+Lọc nhiễu \& tiết kiệm NVR & Chưa có & YOLOv8n (12,14~MB, 11,2--11,3~ms, 88--89~FPS) lọc 69,1\% báo giả xe cộ (70,4\% IDLE); giảm \textbf{73,69\%} (Tầng 1) và \textbf{40,1--87,2\%} (Tầng 2) \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Giới hạn của thực nghiệm và hướng phát triển}
+\label{subsec:gioi-han-huong-phat-trien-ch3}
+
+\begin{itemize}
+    \item \textbf{Giới hạn:} Bộ lập lịch QoS chạy giả lập trên \texttt{loopback} (\texttt{127.0.0.1}) với tải nền CBR \textit{(chưa mô phỏng congestion control TCP)}, chưa đo trên Cisco 2911 vật lý và camera H.264/H.265 qua Wi-Fi thực tế. Trong chế độ \texttt{ai\_adaptive}, các đoạn \texttt{IDLE} lưu trên \texttt{NVR\_Server} chỉ giữ độ phân giải \texttt{sub-stream} nếu xem lại đúng lúc không có người hoặc đối tượng ngoài lớp \texttt{person}.
+    \item \textbf{Hướng phát triển:} Triển khai YOLOv8n trên \texttt{NVR\_Server} thật (Raspberry Pi / Mini-PC) điều khiển camera qua \textbf{ONVIF Profile T} kèm đánh dấu DSCP phần cứng; kết hợp \textbf{ghi \texttt{main-stream} lên thẻ nhớ Secure Digital (SD) tại camera} theo cơ chế Tự động bổ sung mạng (ANR) và bộ đệm tiền sự kiện \textit{pre-event buffer} (2--5~giây) để vừa tiết kiệm băng thông vừa xem lại được độ nét cao ở mọi mốc \texttt{IDLE} khi mạng rỗi, đồng thời đo song song RTT ICMP và độ trễ RTSP/RTP trên hạ tầng thật.
+\end{itemize}

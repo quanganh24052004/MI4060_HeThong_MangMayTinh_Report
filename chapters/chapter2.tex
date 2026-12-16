@@ -2,7 +2,7 @@
 %!TEX program = xelatex
 %!TEX encoding = UTF-8 Unicode
 
-\chapter{Phân tích thiết kế, cài đặt và đánh giá thực nghiệm}
+\chapter{Phân tích thiết kế, cài đặt, tích hợp AI và đánh giá thực nghiệm}
 \label{chap:thiet-ke-cai-dat-danh-gia}
 
 \section{Khảo sát thực tế và phân tích đặc tả bài toán}
@@ -11,15 +11,10 @@
 \subsection{Khảo sát thực trạng sử dụng camera giám sát trong hộ gia đình}
 \label{subsec:khao-sat-thuc-trang}
 
-Để đánh giá nhu cầu sử dụng camera giám sát tại Việt Nam, nhóm tổng hợp số liệu từ các khảo sát người dùng, báo cáo thị trường và tài liệu kỹ thuật đã công bố. Nội dung khảo sát tập trung vào quy mô sử dụng camera, các hình thức kết nối phổ biến, nhu cầu truy cập hình ảnh và những vấn đề liên quan đến an toàn thông tin.
-
-Do không thực hiện điều tra trực tiếp tại các hộ gia đình, nhóm sử dụng dữ liệu thứ cấp để phân tích thực trạng. Các số liệu được xem xét theo phạm vi công bố của từng nguồn, sau đó làm cơ sở xác định yêu cầu thiết kế cho mô hình mạng camera gia đình.
-
-\subsubsection*{a) Nguồn dữ liệu và phạm vi khảo sát}
-
-Trong tháng 5/2024, Q\&Me thực hiện một khảo sát với 500 hộ gia đình tại Việt Nam đang sử dụng camera an ninh, được Báo Thanh Niên công bố lại vào tháng 8/2024~\cite{thanhnien2024qme}.
-
-Các số liệu về quy mô thị trường được đối chiếu với ý kiến của đại diện Công ty Pavana tại tọa đàm về tiêu chuẩn an toàn thông tin cho camera, được VietnamNet đăng tải năm 2024~\cite{vietnamnet2024quychuan}, và thống kê nhập khẩu của Tổng cục Hải quan được Bộ Thông tin và Truyền thông dẫn lại~\cite{vnexpress2024camera}. Dữ liệu về an toàn thông tin lấy từ công bố của Bộ và các văn bản quy chuẩn~\cite{mic2024camera, mic2024qd724}. Nhu cầu truyền video được tham khảo từ tài liệu kỹ thuật của doanh nghiệp Việt Nam và nghiên cứu của trường đại học trong nước~\cite{fpttelecom_bitrate, nguyentoanthang2023}. Các nguồn dữ liệu khảo sát và phạm vi sử dụng được tổng hợp trong Bảng~\ref{tab:nguon-du-lieu-khao-sat}.
+Nhóm tổng hợp số liệu thứ cấp uy tín tại Việt Nam như liệt kê ở Bảng~\ref{tab:nguon-du-lieu-khao-sat}.
+Khảo sát của Q\&Me tháng 5/2024 trên 500 hộ gia đình đang dùng camera an ninh~\cite{thanhnien2024qme} cho thấy yếu tố an toàn, bảo mật là tiêu chí lựa chọn hàng đầu.
+Số liệu Bộ Thông tin và Truyền thông dẫn từ Tổng cục Hải quan ghi nhận hơn 16 triệu camera nhập khẩu trong 5 năm~\cite{vnexpress2024camera}, trong đó phân khúc gia đình ước tính chiếm khoảng 60\% số lượng~\cite{vietnamnet2024quychuan}, thường gắn với đường truyền cáp quang đến hộ gia đình (FTTH).
+Về nhu cầu băng thông, tài liệu kỹ thuật FPT Telecom công bố mức bitrate tham khảo khoảng 2.048~Kbps ở độ phân giải 720p và 4.096~Kbps ở 1080p~\cite{fpttelecom_bitrate} (Bảng~\ref{tab:thong-so-bitrate-fpt}), còn nghiên cứu của Đại học Thái Nguyên~\cite{nguyentoanthang2023} ghi nhận Real-Time Messaging Protocol (RTMP) và RTSP có độ trễ thấp hơn HTTP Live Streaming (HLS) và Dynamic Adaptive Streaming over HTTP (DASH).
 
 \begin{table}[H]
 \centering
@@ -27,33 +22,17 @@ Các số liệu về quy mô thị trường được đối chiếu với ý k
 \label{tab:nguon-du-lieu-khao-sat}
 \fontsize{9.5pt}{13pt}\selectfont
 \renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}p{5.5cm}|L|}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}p{5.5cm}|L|}
 \hline
-\textbf{Nguồn công bố} & \textbf{Số liệu/thông tin có thể sử dụng} & \textbf{Giới hạn cần lưu ý} \\ \hline
-Q\&Me (5/2024), dẫn lại tại~\cite{thanhnien2024qme} & 500 hộ gia đình Việt Nam đang dùng camera an ninh; nhận thức và tiêu chí lựa chọn & Không đại diện cho toàn bộ hộ gia đình; không công bố số camera bình quân/hộ \\ \hline
-Pavana, công bố tại~\cite{vietnamnet2024quychuan} & Ước tính camera gia đình chiếm 60\% số lượng sản phẩm trên thị trường camera Việt Nam & Ước tính từ doanh nghiệp; không phải điều tra hộ dân theo mẫu \\ \hline
-Bộ Thông tin và Truyền thông / Hải quan, tại~\cite{vnexpress2024camera} & Hơn 16 triệu camera giám sát nhập khẩu trong 5 năm được thống kê & Tính cho thị trường camera nói chung; không chỉ hộ gia đình \\ \hline
-Bộ Thông tin và Truyền thông, tại~\cite{mic2024camera, mic2024qd724} & Công bố số camera có nguy cơ lộ dữ liệu, lỗ hổng; quy chuẩn an toàn thông tin & Số liệu về nguy cơ trên hệ thống camera, không phải tỷ lệ camera của hộ dân \\ \hline
+\textbf{Nguồn công bố} & \textbf{Số liệu / thông tin sử dụng} & \textbf{Giới hạn cần lưu ý} \\ \hline
+Q\&Me (5/2024), dẫn lại tại~\cite{thanhnien2024qme} & 500 hộ gia đình Việt Nam đang dùng camera; nhận thức và tiêu chí lựa chọn & Không đại diện toàn bộ hộ gia đình; không công bố số camera/hộ \\ \hline
+Pavana, công bố tại~\cite{vietnamnet2024quychuan} & Ước tính camera gia đình chiếm 60\% số lượng thị trường Việt Nam & Ước tính từ doanh nghiệp; không phải điều tra hộ dân theo mẫu \\ \hline
+Bộ TT\&TT / Hải quan, tại~\cite{vnexpress2024camera} & Hơn 16 triệu camera giám sát nhập khẩu trong 5 năm & Tính cho thị trường nói chung; không chỉ riêng hộ gia đình \\ \hline
+Bộ TT\&TT, tại~\cite{mic2024camera, mic2024qd724} & Số camera lộ hình ảnh, lỗ hổng và quy chuẩn an toàn thông tin & Số liệu rủi ro trên hệ thống camera công khai \\ \hline
 \end{tabularx}
 \vspace{4pt}
 {\footnotesize\textit{Nguồn: Tổng hợp từ các tài liệu~\cite{thanhnien2024qme, vietnamnet2024quychuan, vnexpress2024camera, mic2024camera, mic2024qd724}.}}
 \end{table}
-
-\subsubsection*{b) Quy mô và chủng loại camera tại Việt Nam}
-
-Theo số liệu được Bộ Thông tin và Truyền thông dẫn từ Tổng cục Hải quan trong năm 2024, trên 16 triệu thiết bị camera giám sát đã được nhập khẩu vào Việt Nam trong khoảng 5 năm trước thời điểm công bố, tương đương trung bình trên 3,2 triệu thiết bị mỗi năm~\cite{vnexpress2024camera}. Cũng tại tọa đàm năm 2024, đại diện Pavana ước tính riêng camera phục vụ gia đình chiếm khoảng 48\% doanh thu và 60\% về số lượng trong thị trường camera Việt Nam~\cite{vietnamnet2024quychuan}.
-
-Đối với chủng loại, camera có thể phân theo vị trí sử dụng (trong nhà, ngoài trời), cách kết nối (Wi-Fi, Ethernet/PoE) và phương thức lưu trữ (thẻ nhớ, thiết bị ghi hình nội bộ, dịch vụ đám mây). Thực tế triển khai tại Việt Nam có cả camera Wi-Fi dân dụng và các hệ thống camera IP dùng mạng có dây. Tại tọa đàm do VietnamNet ghi nhận, đại diện Viettel Telecom cho biết dịch vụ Home Camera được cung cấp gắn với đường truyền cáp quang đến hộ gia đình (FTTH) và phần lớn người dùng khai thác qua điện thoại hoặc máy tính bảng~\cite{vietnamnet2024quychuan}.
-
-\subsubsection*{c) Hành vi sử dụng và nhu cầu khai thác hình ảnh}
-
-Khác với các thiết bị chỉ gửi dữ liệu khi có thao tác, camera mạng có thể tạo luồng dữ liệu kéo dài trong quá trình giám sát, ghi hình hoặc xem trực tiếp. Theo VietnamNet, nhu cầu sử dụng camera gia đình đã mở rộng từ quan sát thông thường sang xem hình ảnh trên thiết bị di động, phát hiện sự kiện và quản lý từ xa~\cite{vietnamnet2024quychuan}. Khảo sát Q\&Me tháng 5/2024 cho thấy yếu tố an toàn, bảo mật là một tiêu chí được người dùng camera quan tâm khi lựa chọn sản phẩm~\cite{thanhnien2024qme}. Các nhận định này phản ánh nhu cầu dịch vụ, không phải tần suất xem camera hay thời lượng truyền video trung bình; những chỉ số đó chưa được các nguồn trên công bố để có thể lượng hóa.
-
-Với chức năng ghi hình, điểm cần xem xét đối với hệ thống mạng là hướng truyền dữ liệu: video gửi tới đầu ghi cùng mạng nội bộ tạo tải trên LAN; video tải lên dịch vụ đám mây hoặc xem qua Internet sử dụng thêm đường truyền ra ngoài. Nhiều người dùng truy cập trực tiếp cùng lúc hoặc chất lượng video tăng có thể làm tổng lưu lượng thay đổi. Việc xác định chính xác lưu lượng sử dụng tại một hộ cụ thể vì vậy cần căn cứ trên bitrate của thiết bị và số luồng đang hoạt động, không suy đoán từ riêng số camera được lắp.
-
-\subsubsection*{d) Yêu cầu băng thông được công bố trong tài liệu kỹ thuật tại Việt Nam}
-
-Tài liệu hướng dẫn của FPT Telecom công bố mức bitrate thường gặp khoảng 2.048~Kbps đối với camera 720p và 4.096~Kbps đối với camera 1080p~\cite{fpttelecom_bitrate}. Các yếu tố như chuẩn mã hóa H.264/H.265, tốc độ khung hình, mức chuyển động trong cảnh và cấu hình luồng chính/luồng phụ có thể làm tốc độ dữ liệu thay đổi. Do đó, khi thiết kế mạng phải kiểm tra thông số camera thực tế, thay vì áp dụng một giá trị cố định cho mọi trường hợp. Thông số tham khảo được trình bày trong Bảng~\ref{tab:thong-so-bitrate-fpt}.
 
 \begin{table}[H]
 \centering
@@ -71,24 +50,12 @@ Tài liệu hướng dẫn của FPT Telecom công bố mức bitrate thường 
 {\footnotesize\textit{Nguồn: FPT Telecom~\cite{fpttelecom_bitrate}. Không coi các giá trị này là kết quả đo tại hộ gia đình.}}
 \end{table}
 
-Một nghiên cứu do nhóm tác giả Trường Đại học Công nghệ Thông tin và Truyền thông, Đại học Thái Nguyên công bố năm 2023 đã đánh giá độ trễ video truyền qua các giao thức Real-Time Messaging Protocol (RTMP), RTSP, HTTP Live Streaming (HLS) và Dynamic Adaptive Streaming over HTTP (DASH) trong hệ thống quan trắc bằng hình ảnh~\cite{nguyentoanthang2023}. Nghiên cứu ghi nhận RTMP và RTSP có độ trễ truyền video tổng thể thấp hơn nhóm HLS và DASH; kết quả gắn với cấu hình và môi trường thí nghiệm của nghiên cứu.
-
 \subsection{Phân tích rủi ro và xác định yêu cầu kỹ thuật}
-\label{subsec:phan-tich-rui-ro}
+\label{subsec:phan-tich-rui-ro-yeu-cau}
 
-Từ các tài liệu tại Mục~\ref{subsec:khao-sat-thuc-trang} có thể nhận thấy hai nhóm vấn đề chính của hệ thống camera gia đình là hiệu năng truyền video và bảo vệ dữ liệu hình ảnh. Trong mạng gia đình sử dụng chung thiết bị định tuyến hoặc AP Wi-Fi, lưu lượng camera phải cạnh tranh tài nguyên với những thiết bị khác. Đồng thời, do camera thường hoạt động liên tục và có chức năng truy cập từ xa, các điểm yếu về mật khẩu, giao diện quản trị hoặc cập nhật firmware có thể dẫn tới nguy cơ xâm nhập trái phép.
-
-\subsubsection*{a) Rủi ro về hiệu năng}
-
-Nghẽn băng thông xảy ra khi tổng tốc độ dữ liệu từ các luồng camera vượt khả năng đáp ứng của một liên kết chung, đặc biệt tại Wi-Fi, cổng uplink hoặc đường truyền tải lên Internet. Hệ quả có thể là tăng thời gian chờ, rớt gói, mất tính liên tục của hình ảnh và phản hồi chậm khi người dùng điều khiển camera từ xa. Băng thông cần được tính riêng cho lưu lượng LAN và lưu lượng Internet; không thể lấy tốc độ gói cước Internet làm đại diện cho mọi liên kết nội bộ.
-
-Độ trễ cũng cần được đo đúng đại lượng. Thời gian \texttt{ping} phản ánh độ trễ trao đổi gói IP giữa hai thiết bị, còn độ trễ quan sát hình ảnh gồm thêm mã hóa tại camera, bộ đệm truyền phát, giải mã và hiển thị. Nghiên cứu của Đại học Thái Nguyên~\cite{nguyentoanthang2023} cho thấy ngay cả trong một hệ thống truyền video đã hoạt động, việc thay đổi giao thức có thể tạo ra khác biệt về độ trễ đầu-cuối. Vì vậy, chỉ kiểm tra \texttt{ping} thành công chưa đủ để kết luận camera phát video ổn định.
-
-\subsubsection*{b) Rủi ro an toàn thông tin và cơ sở pháp lý trong nước}
-
-Theo thông tin công bố trên cổng Bộ Thông tin và Truyền thông, hệ thống giám sát của Bộ đã phát hiện hơn 800.000 camera tại Việt Nam có hình ảnh đang bị chia sẻ công khai trên Internet; trong tập này, khoảng 360.000 camera (45\%) có điểm yếu hoặc lỗ hổng dễ bị khai thác, chiếm quyền điều khiển~\cite{mic2024camera}. Tỷ lệ 45\% chỉ áp dụng cho nhóm hơn 800.000 camera nói trên, không phải tỷ lệ camera dễ bị tấn công trên toàn quốc. Cũng theo Bộ, trong năm 2021 có trung bình 48.690 địa chỉ IP liên quan trực tiếp đến mã độc từ camera giám sát trong các mạng botnet được ghi nhận~\cite{mic2024camera}. Đây là những bằng chứng trong nước cho thấy yêu cầu bảo vệ camera không chỉ mang tính lý thuyết.
-
-Đối với thiết bị camera kết nối mạng, các nguy cơ điển hình gồm sử dụng mật khẩu yếu, cho phép truy cập giao diện quản trị ngoài phạm vi cần thiết, không cập nhật firmware và để camera cùng mạng với máy tính cá nhân. Khi một camera bị chiếm quyền điều khiển, rủi ro không dừng ở việc lộ hình ảnh mà còn có khả năng phát sinh truy cập trái phép tới các hệ thống khác trong LAN. Cơ chế cách ly bằng VLAN và quy tắc kiểm soát liên vùng bằng ACL là các biện pháp ở cấp mạng giúp hạn chế phạm vi di chuyển của lưu lượng không mong muốn. Bảng~\ref{tab:rui-ro-tac-dong} tổng hợp các rủi ro và hướng kiểm soát kỹ thuật tương ứng.
+Theo công bố của Bộ Thông tin và Truyền thông~\cite{mic2024camera}, hệ thống giám sát từng phát hiện hơn 800.000 camera tại Việt Nam chia sẻ hình ảnh công khai trên Internet, trong đó khoảng 360.000 camera (45\%) có lỗ hổng dễ bị chiếm quyền, cùng trung bình 48.690 địa chỉ IP liên quan đến mã độc botnet camera năm 2021.
+Việt Nam đã ban hành Quyết định 724/QĐ-BTTTT~\cite{mic2024qd724} và Thông tư 21/2024/TT-BTTTT kèm Quy chuẩn kỹ thuật quốc gia (QCVN) 135:2024/BTTTT có hiệu lực từ ngày 15/02/2025~\cite{mic2024tt21}.
+Từ phân tích rủi ro tại Bảng~\ref{tab:rui-ro-tac-dong}, nhóm xác định bộ tiêu chí kỹ thuật ở Bảng~\ref{tab:yeu-cau-ky-thuat}.
 
 \begin{table}[H]
 \centering
@@ -96,72 +63,57 @@ Theo thông tin công bố trên cổng Bộ Thông tin và Truyền thông, h�
 \label{tab:rui-ro-tac-dong}
 \fontsize{9.5pt}{13pt}\selectfont
 \renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{5.2cm}|L|}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}p{5.2cm}|L|}
 \hline
-\textbf{Rủi ro} & \textbf{Biểu hiện/tác động có thể xảy ra} & \textbf{Hướng kiểm soát kỹ thuật} \\ \hline
-Thiếu băng thông tại liên kết chung & Hình ảnh chậm, ngắt quãng khi nhiều luồng hoạt động & Thống kê bitrate từng luồng; giám sát tải uplink; QoS tại điểm nghẽn \\ \hline
+\textbf{Rủi ro} & \textbf{Biểu hiện / tác động có thể xảy ra} & \textbf{Hướng kiểm soát kỹ thuật} \\ \hline
+Thiếu băng thông tại liên kết chung & Hình ảnh chậm, ngắt quãng khi nhiều luồng hoạt động & Thống kê bitrate từng luồng; giám sát uplink; áp dụng QoS tại điểm nghẽn \\ \hline
 Trễ truyền video & Phản hồi điều khiển chậm, hình ảnh đến sau thời điểm thực & Đo RTT và độ trễ hiển thị riêng biệt; xem xét giao thức, bộ đệm \\ \hline
 Lộ tài khoản hoặc giao diện quản trị & Nguy cơ truy cập trái phép và lấy dữ liệu camera & Mật khẩu riêng, xác thực, hạn chế dịch vụ và nguồn truy cập \\ \hline
-Mạng nội bộ không phân vùng & Camera bị xâm nhập có thể tiếp cận thiết bị tin cậy & VLAN riêng cho camera; ACL theo hướng truy cập cần thiết \\ \hline
+Mạng nội bộ không phân vùng & Camera bị xâm nhập tiếp cận thiết bị tin cậy & VLAN riêng cho camera; ACL theo hướng truy cập cần thiết \\ \hline
 \end{tabularx}
 \vspace{4pt}
-{\footnotesize\textit{Nguồn: Tổng hợp và phân tích dựa trên các tài liệu~\cite{mic2024camera, mic2024qd724, fpttelecom_bitrate, nguyentoanthang2023, mic2024tt21}; các biện pháp ở cột cuối là định hướng thiết kế của đề tài.}}
+{\footnotesize\textit{Nguồn: Tổng hợp và phân tích dựa trên~\cite{mic2024qd724, mic2024tt21, mic2024camera, fpttelecom_bitrate, nguyentoanthang2023}.}}
 \end{table}
 
-\subsubsection*{c) Yêu cầu kỹ thuật đặt ra cho hệ thống}
-
-Các tiêu chí trong Bảng~\ref{tab:yeu-cau-ky-thuat} là mục tiêu thiết kế và phương pháp kiểm chứng mà nhóm cần áp dụng khi triển khai, không phải các kết quả đo đã có. Báo cáo không gán những ngưỡng kỹ thuật đề xuất thành chỉ tiêu bắt buộc của quy chuẩn quốc gia (QCVN) nếu tài liệu không quy định.
-
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Yêu cầu kỹ thuật và phương pháp đánh giá hệ thống mạng camera gia đình}
 \label{tab:yeu-cau-ky-thuat}
-\fontsize{9pt}{12pt}\selectfont
-\renewcommand{\arraystretch}{1.12}
-\setlength{\tabcolsep}{4.5pt}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{6.6cm}|L|}
+\fontsize{9.5pt}{13pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{6.2cm}|L|}
 \hline
-\textbf{Nội dung} & \textbf{Yêu cầu kỹ thuật} & \textbf{Phương pháp đánh giá} \\ \hline
-\textbf{Phân vùng mạng} & Chia hệ thống thành 3 VLAN: \texttt{TRUSTED} (10), \texttt{CAMERA} (20) và \texttt{GUEST} (30). Mỗi VLAN sử dụng mạng IP và gateway riêng. \textbf{100\% thiết bị} được phân vào đúng VLAN và có khả năng kết nối đến gateway tương ứng. & Kiểm tra cấu hình VLAN trên switch, các subinterface trên router và thực hiện \texttt{ping} từ từng thiết bị đến gateway. \\ \hline
-\textbf{Băng thông} & Băng thông thiết kế cho mỗi camera khoảng 4~Mbps. Hai camera hoạt động đồng thời cần khoảng 8~Mbps. Bố trí thêm 25\% dung lượng dự phòng, tương ứng với \textbf{băng thông tối thiểu 10~Mbps} dành cho hệ thống camera. & Tính toán nhu cầu băng thông dựa trên bitrate tham khảo và đối chiếu với tốc độ đường truyền. Chưa đo lưu lượng video thực tế trong Packet Tracer. \\ \hline
-\textbf{Độ trễ và mất gói} & Độ trễ trung bình hai chiều (RTT) giữa thiết bị giám sát và camera \textbf{không vượt quá 20~ms}. Tỷ lệ mất gói \textbf{không vượt quá 1\%} trong điều kiện mạng hoạt động bình thường. & Thực hiện 100 gói \texttt{ping} trên mỗi kết nối được phép, ghi nhận RTT trung bình và tỷ lệ mất gói để đối chiếu với ngưỡng yêu cầu. \\ \hline
-\textbf{Kiểm soát truy cập} & Chặn \textbf{100\% yêu cầu truy cập trái phép} từ Guest đến Trusted và Camera. Chặn các kết nối không được phép do Camera khởi tạo đến Trusted, đồng thời duy trì kết nối giám sát được cấp phép từ Trusted đến Camera. & Thực hiện tối thiểu 10 gói \texttt{ping} cho mỗi hướng kết nối cần kiểm tra. Kiểm tra kết quả phản hồi và số gói khớp với quy tắc ACL trên router. \\ \hline
-\textbf{Chất lượng dịch vụ (QoS)} & \textbf{100\% gói tin thử nghiệm có địa chỉ nguồn thuộc hai camera}, đi qua cổng áp dụng QoS, được phân loại vào nhóm lưu lượng ưu tiên. Khi xảy ra nghẽn mạng, mục tiêu duy trì RTT trung bình không quá 20~ms và tỷ lệ mất gói không quá 1\% đối với lưu lượng camera. & Kiểm tra chính sách QoS và bộ đếm gói tin bằng lệnh \texttt{show policy-map interface}. So sánh kết quả khi bật và tắt QoS trong cùng điều kiện tải. Chưa kiểm chứng hiệu quả ưu tiên trong điều kiện nghẽn mạng thực tế. \\ \hline
-\textbf{Bảo mật thiết bị camera} & 100\% camera phải thay đổi mật khẩu mặc định, sử dụng mật khẩu tối thiểu 12 ký tự. Chỉ cho phép thiết bị quản trị được cấp quyền truy cập giao diện quản lý camera. & Kiểm tra chính sách phân quyền, cấu hình ACL và đối chiếu với yêu cầu bảo mật thiết bị. Chưa kiểm chứng mật khẩu và firmware trên camera vật lý. \\ \hline
+\textbf{Nội dung} & \textbf{Yêu cầu kỹ thuật đặt ra} & \textbf{Phương pháp đánh giá} \\ \hline
+Phân vùng mạng & 3 VLAN: TRUSTED (10), CAMERA (20), GUEST (30); 100\% thiết bị đúng VLAN và ping được gateway & Kiểm tra VLAN trên switch, subinterface router và ping gateway \\ \hline
+Băng thông & Hai camera 1080p ($\approx 8\text{ Mbps}$) cộng dự phòng 20--25\% (tối thiểu 10--10,16~Mbps) & Tính bitrate tham khảo; bổ sung đo tải thực nghiệm ở Mục~2.4 \\ \hline
+Độ trễ và mất gói & Khi nghẽn mạng: duy trì độ trễ $\leq 20\text{ ms}$ và tỷ lệ mất gói $\leq 1\%$ cho camera & Đo 100 gói ping cơ sở (Mục~2.2) và luồng UDP thời gian thực (Mục~2.3--2.4) \\ \hline
+Kiểm soát truy cập & Chặn 100\% truy cập trái phép từ Guest và kết nối khởi tạo từ Camera sang Trusted & Kiểm tra kết nối và đối chiếu bộ đếm ACL trên \texttt{Router0} \\ \hline
+Chất lượng dịch vụ & Phân loại 100\% lưu lượng camera và bảo toàn hiệu năng khi có tải nền cạnh tranh & Kiểm tra policy-map và đối chiếu bật/tắt QoS khi tạo nghẽn \\ \hline
+Bảo mật thiết bị & Đổi mật khẩu mặc định ($\geq 12$ ký tự); giới hạn giao diện quản trị từ vùng Trusted & Kiểm tra phân quyền ACL \texttt{MGMT\_ONLY} và cấu hình thiết bị \\ \hline
 \end{tabularx}
-\vspace{4pt}
-{\footnotesize\textit{Nguồn: Nhóm tổng hợp từ kết quả phân tích rủi ro tại Mục~\ref{subsec:phan-tich-rui-ro} và phạm vi mô hình Cisco Packet Tracer.}}
 \end{table}
 
-\subsubsection*{d) Liên hệ với phương án phân vùng mạng}
+\section{Thiết kế hệ thống mạng tối ưu và bảo mật trên mô hình cơ sở Cisco Packet Tracer}
+\label{sec:thiet-ke-packet-tracer}
 
-Từ những yêu cầu trên, nhóm lựa chọn phương án chia mạng thành ba VLAN: VLAN 10 dành cho thiết bị tin cậy, VLAN 20 dành cho camera và VLAN 30 dành cho thiết bị khách. Các VLAN được kết nối thông qua router Cisco 2911, đồng thời sử dụng ACL để kiểm soát lưu lượng giữa các vùng mạng.
+\subsection{Thiết kế topology mạng}
+\label{subsec:thiet-ke-topology}
 
-Đối với bảo mật, nhóm tập trung kiểm tra khả năng ngăn thiết bị Guest truy cập vào mạng Trusted và Camera, đồng thời hạn chế các kết nối không được phép từ mạng Camera tới Trusted. Các tình huống kiểm thử được thực hiện bằng lệnh \texttt{ping} và kiểm tra bộ đếm ACL trên router.
-
-Về hiệu năng, nhóm sử dụng QoS để phân loại và ưu tiên các gói tin có địa chỉ nguồn thuộc hai camera. Do mô hình Packet Tracer chưa tạo luồng video thực tế, việc đánh giá tập trung vào hoạt động của chính sách QoS và kết quả truyền gói tin trong môi trường mô phỏng.
-
-\section{Thiết kế hệ thống mạng tối ưu và bảo mật}
-\label{sec:thiet-ke-he-thong-toi-uu}
-
-\subsection{Thiết kế Topology mạng}
-\label{subsec:thiet-ke-topology-mang}
-
-\subsubsection*{a) Kiến trúc kết nối và vai trò thiết bị}
-
-Hệ thống sử dụng kiến trúc phân cấp rút gọn. \texttt{Router0} làm nhiệm vụ định tuyến giữa các VLAN và thực thi chính sách ACL, QoS; \texttt{Switch3} tập trung các thiết bị thuộc mạng tin cậy; \texttt{Switch2} phục vụ mạng IoT và mạng khách. \texttt{Access Point0} chuyển tiếp kết nối không dây cho hai Webcam trong VLAN 20. Sơ đồ Logical trên Cisco Packet Tracer được minh họa ở Hình~\ref{fig:so-do-logical}, và vai trò từng thành phần được liệt kê trong Bảng~\ref{tab:thanh-phan-mo-hinh}.
+Mô hình mô phỏng trên Cisco Packet Tracer sử dụng kiến trúc phân cấp rút gọn gồm 13 thiết bị: \texttt{Router0} (Cisco~2911), \texttt{Switch3} và \texttt{Switch2} (Cisco~2960), ba AP độc lập (\texttt{AP\_TRUSTED}, \texttt{Access Point0}, \texttt{AP\_GUEST}), bốn PC, hai Webcam IoT và một \texttt{Server-PT} (\texttt{NVR\_Server}) tại \texttt{192.168.10.20} (Hình~\ref{fig:so-do-logical}, Bảng~\ref{tab:thanh-phan-pt}--\ref{tab:dia-chi-thiet-bi}).
+Các cổng không sử dụng được gán vào VLAN~999 (\texttt{BLACKHOLE}) và đặt trạng thái \texttt{shutdown} (Bảng~\ref{tab:cong-chuc-nang}).
+Bố trí vật lý trong căn nhà hai tầng và tủ mạng Main Wiring Closet được thể hiện ở Hình~\ref{fig:mat-bang-physical} và Hình~\ref{fig:main-wiring-closet}; trạng thái định tuyến \texttt{Router0} và VLAN \texttt{Switch2} kiểm tra qua Hình~\ref{fig:router0-interfaces} và Hình~\ref{fig:switch2-vlan-brief}.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.88\textwidth]{figures/hinh_2_1_so_do_logical.png}
+\includegraphics[width=0.92\textwidth]{figures/hinh_2_1_so_do_logical.png}
 \caption{Sơ đồ Logical của mạng gia đình trên Cisco Packet Tracer}
 \label{fig:so-do-logical}
 \end{figure}
 
 \begin{table}[H]
 \centering
-\caption{Thành phần và vai trò trong mô hình}
-\label{tab:thanh-phan-mo-hinh}
+\caption{Thành phần và vai trò trong mô hình Cisco Packet Tracer}
+\label{tab:thanh-phan-pt}
 \fontsize{9.5pt}{13pt}\selectfont
 \renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.0cm}|c|L|}
@@ -169,15 +121,11 @@ Hệ thống sử dụng kiến trúc phân cấp rút gọn. \texttt{Router0} l
 \textbf{Thành phần} & \textbf{Số lượng} & \textbf{Chức năng} \\ \hline
 Router Cisco 2911 & 01 & Định tuyến liên VLAN; áp dụng ACL và QoS \\ \hline
 Switch Cisco 2960 & 02 & Kết nối thiết bị; cấu hình Access VLAN và Trunk 802.1Q \\ \hline
-Access Point-PT & 01 & Kết nối không dây cho hai Webcam \\ \hline
-PC-PT & 04 & Mô phỏng máy tính Trusted và thiết bị Guest \\ \hline
-Webcam IoT & 02 & Mô phỏng camera giám sát tại cổng và gara \\ \hline
+Access Point-PT & 01--03 & Kết nối không dây cho Webcam VLAN 20 và thiết bị Wi-Fi \\ \hline
+PC-PT \& Server-PT & 04 + 01 & Mô phỏng PC Trusted (\texttt{PC0}, \texttt{PC1}, \texttt{PC3}), \texttt{NVR\_Server} và Guest (\texttt{PC2}) \\ \hline
+Webcam IoT & 02 & Mô phỏng camera giám sát tại cổng (\texttt{IoT0}) và gara (\texttt{IoT1}) \\ \hline
 \end{tabularx}
 \end{table}
-
-\subsubsection*{b) Phân chia VLAN và kế hoạch địa chỉ IP}
-
-Ba VLAN được tổ chức theo vai trò sử dụng để giảm phạm vi quảng bá và tạo cơ sở kiểm soát truy cập giữa các nhóm thiết bị. VLAN 10 dành cho người dùng tin cậy, VLAN 20 dành riêng cho camera IoT, VLAN 30 dành cho thiết bị của khách. Kế hoạch phân chia VLAN và địa chỉ thiết bị cụ thể được trình bày trong Bảng~\ref{tab:ke-hoach-chia-vlan} và Bảng~\ref{tab:dia-chi-thiet-bi}.
 
 \begin{table}[H]
 \centering
@@ -185,12 +133,13 @@ Ba VLAN được tổ chức theo vai trò sử dụng để giảm phạm vi qu
 \label{tab:ke-hoach-chia-vlan}
 \fontsize{9.5pt}{13pt}\selectfont
 \renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{4.8cm}|L|}
+\begin{tabularx}{\textwidth}{|c|l|L|>{\raggedright\arraybackslash}p{5.5cm}|}
 \hline
 \textbf{VLAN} & \textbf{Tên} & \textbf{Thiết bị tiêu biểu} & \textbf{Mạng IP / Gateway} \\ \hline
-10 & \texttt{TRUSTED} & \texttt{PC0}, \texttt{PC1}, \texttt{PC3} & \texttt{192.168.10.0/24}; \texttt{192.168.10.1} \\ \hline
-20 & \texttt{CAMERA} & \texttt{Webcam IoT0}, \texttt{Webcam IoT1} & \texttt{192.168.20.0/24}; \texttt{192.168.20.1} \\ \hline
-30 & \texttt{GUEST} & \texttt{PC2} & \texttt{192.168.30.0/24}; \texttt{192.168.30.1} \\ \hline
+10 & TRUSTED & \texttt{PC0}, \texttt{PC1}, \texttt{PC3}, \texttt{NVR\_Server} & \texttt{192.168.10.0/24}; \texttt{192.168.10.1} (\texttt{Gi0/1}) \\ \hline
+20 & CAMERA & Webcam \texttt{IoT0}, Webcam \texttt{IoT1} & \texttt{192.168.20.0/24}; \texttt{192.168.20.1} (\texttt{Gi0/0.20}) \\ \hline
+30 & GUEST & \texttt{PC2} & \texttt{192.168.30.0/24}; \texttt{192.168.30.1} (\texttt{Gi0/0.30}) \\ \hline
+998 / 999 & NATIVE / BLACKHOLE & Cổng không dùng / tắt & Không cấp IP \\ \hline
 \end{tabularx}
 \end{table}
 
@@ -200,83 +149,68 @@ Ba VLAN được tổ chức theo vai trò sử dụng để giảm phạm vi qu
 \label{tab:dia-chi-thiet-bi}
 \fontsize{9.5pt}{13pt}\selectfont
 \renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{0.82\textwidth}{|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}p{4.2cm}|L|}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{3.6cm}|L|>{\raggedright\arraybackslash}p{2.9cm}|}
 \hline
-\textbf{Thiết bị} & \textbf{Địa chỉ IPv4} & \textbf{Gateway} \\ \hline
-\texttt{PC0} & \texttt{192.168.10.10} & \texttt{192.168.10.1} \\ \hline
-\texttt{PC1} & \texttt{192.168.10.11} & \texttt{192.168.10.1} \\ \hline
-\texttt{PC3} & \texttt{192.168.10.13} & \texttt{192.168.10.1} \\ \hline
-\texttt{Webcam IoT0} & \texttt{192.168.20.10} & \texttt{192.168.20.1} \\ \hline
-\texttt{Webcam IoT1} & \texttt{192.168.20.11} & \texttt{192.168.20.1} \\ \hline
-\texttt{PC2} & \texttt{192.168.30.10} & \texttt{192.168.30.1} \\ \hline
+\textbf{Thiết bị} & \textbf{Địa chỉ IPv4} & \textbf{VLAN / Kết nối} & \textbf{Gateway} \\ \hline
+\texttt{PC0} / \texttt{PC1} & \texttt{192.168.10.10 / .11} & 10 / Ethernet & \texttt{192.168.10.1} \\ \hline
+\texttt{PC3} & \texttt{192.168.10.13} & 10 / Wi-Fi (\texttt{HOME\_TRUSTED}) & \texttt{192.168.10.1} \\ \hline
+\texttt{NVR\_Server} / Edge AI & \texttt{192.168.10.20} & 10 / Ethernet & \texttt{192.168.10.1} \\ \hline
+Webcam \texttt{IoT0} / \texttt{IoT1} & \texttt{192.168.20.10 / .11} & 20 / Wi-Fi (\texttt{IOT\_HOME}) & \texttt{192.168.20.1} \\ \hline
+\texttt{PC2} & \texttt{192.168.30.10} & 30 / Wi-Fi (\texttt{HOME\_GUEST}) & \texttt{192.168.30.1} \\ \hline
 \end{tabularx}
 \end{table}
 
-Các mạng sử dụng subnet mask \texttt{255.255.255.0}. Ba gateway được cấu hình lần lượt trên các subinterface \texttt{Gi0/1.10}, \texttt{Gi0/0.20} và \texttt{Gi0/0.30} của \texttt{Router0}. Thiết bị trong cùng VLAN dùng chung địa chỉ gateway mặc định nhưng phải có địa chỉ IPv4 riêng biệt.
-
-\subsubsection*{c) Bố trí vật lý trong nhà ở hai tầng}
-
-Không gian lắp đặt được mô phỏng bằng ảnh nền căn nhà hai tầng trong chế độ Physical của Packet Tracer. \texttt{PC0} được bố trí tại phòng khách, \texttt{PC1} ở khu vực sinh hoạt/bếp, \texttt{PC2} tại phòng ngủ và \texttt{PC3} tại phòng làm việc. \texttt{Webcam IoT0} đặt ở khu vực cổng chính, \texttt{Webcam IoT1} đặt gần gara; \texttt{Access Point0} bố trí gần cầu thang để duy trì kết nối Wi-Fi với cả hai camera. Router và hai switch được bố trí tập trung trong tủ mạng khu vực gara như thể hiện trong Hình~\ref{fig:mat-bang-physical} và Hình~\ref{fig:main-wiring-closet}.
-
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/hinh_2_2_mat_bang_physical.png}
+\includegraphics[width=0.92\textwidth]{figures/hinh_2_2_mat_bang_physical.png}
 \caption{Mặt bằng Physical của căn nhà hai tầng sau khi bố trí thiết bị}
 \label{fig:mat-bang-physical}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.58\textwidth]{figures/hinh_2_3_main_wiring_closet.png}
+\includegraphics[width=0.52\textwidth]{figures/hinh_2_3_main_wiring_closet.png}
 \caption{Thiết bị trong Main Wiring Closet: router, hai switch và bộ cấp nguồn}
 \label{fig:main-wiring-closet}
 \end{figure}
 
-Chế độ Physical mô tả vị trí thiết bị, hướng đi dây và khả năng kết nối không dây; sơ đồ Logical thể hiện cấu trúc kết nối và cấu hình mạng. Sau khi chuyển AP khỏi tủ mạng, hai camera từng cần kết nối lại; kết quả \texttt{ping} cuối cùng đã được người thực hiện xác nhận phản hồi bình thường.
-
-\subsubsection*{d) Cấu hình Trunk và định tuyến giữa các VLAN}
-
-Các cổng uplink dùng 802.1Q để chuyển lưu lượng có gắn thẻ VLAN đến router. Cấu hình Router-on-a-Stick được triển khai trên hai đường uplink vật lý: \texttt{Gi0/1} nối \texttt{Switch3} cho VLAN 10 và \texttt{Gi0/0} nối \texttt{Switch2} cho VLAN 20, VLAN 30. Phân bổ các cổng chính được tổng hợp trong Bảng~\ref{tab:cac-cong-chinh}, trạng thái giao diện trên \texttt{Router0} và bảng VLAN trên \texttt{Switch2} được hiển thị ở Hình~\ref{fig:router0-interfaces} và Hình~\ref{fig:switch2-vlan-brief}.
-
 \begin{table}[H]
 \centering
 \caption{Các cổng chính và chức năng}
-\label{tab:cac-cong-chinh}
+\label{tab:cong-chuc-nang}
 \fontsize{9.5pt}{13pt}\selectfont
 \renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{6.0cm}|L|}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{5.8cm}|L|}
 \hline
-\textbf{Kết nối} & \textbf{VLAN / chức năng} \\ \hline
-\texttt{Router Gi0/1} $\leftrightarrow$ \texttt{Switch3 Gi0/1} & Trunk mang VLAN 10 \\ \hline
-\texttt{Router Gi0/0} $\leftrightarrow$ \texttt{Switch2 Gi0/1} & Trunk mang VLAN 20, 30 \\ \hline
-\texttt{Switch3 Fa0/1--Fa0/3} & Cổng Access VLAN 10 cho \texttt{PC0}, \texttt{PC1}, \texttt{PC3} \\ \hline
-\texttt{Switch2 Fa0/2} & Cổng Access VLAN 20 cho \texttt{Access Point0} \\ \hline
-\texttt{Switch2 Fa0/3} & Cổng Access VLAN 30 cho \texttt{PC2} \\ \hline
+\textbf{Kết nối} & \textbf{VLAN / Chức năng} \\ \hline
+Router \texttt{Gi0/1} $\leftrightarrow$ Switch3 \texttt{Gi0/1} & Access VLAN 10 phục vụ mạng TRUSTED \\ \hline
+Router \texttt{Gi0/0} $\leftrightarrow$ Switch2 \texttt{Gi0/1} & Trunk 802.1Q mang VLAN 20, 30 (native 998) \\ \hline
+Switch3 \texttt{Fa0/1--Fa0/5} & Access VLAN 10 cho \texttt{PC0}, \texttt{PC1}, \texttt{NVR\_Server} (\texttt{.20}) và \texttt{AP\_TRUSTED} \\ \hline
+Switch2 \texttt{Fa0/2} \& \texttt{Fa0/4} & Access VLAN 20 cho \texttt{Access Point0}; Access VLAN 30 cho \texttt{AP\_GUEST} \\ \hline
+Cổng không sử dụng (\texttt{Fa0/6--24}, \texttt{Gi0/2}) & Gán VLAN 999 (\texttt{BLACKHOLE}) và đặt \texttt{shutdown} \\ \hline
 \end{tabularx}
 \end{table}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/hinh_2_4_router0_interfaces.png}
+\includegraphics[width=0.92\textwidth]{figures/hinh_2_4_router0_interfaces.png}
 \caption{Trạng thái các interface và subinterface trên Router0 (up/up)}
 \label{fig:router0-interfaces}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/hinh_2_5_switch2_vlan_brief.png}
+\includegraphics[width=0.92\textwidth]{figures/hinh_2_5_switch2_vlan_brief.png}
 \caption{Kết quả \texttt{show vlan brief} trên Switch2: VLAN 20 và VLAN 30}
 \label{fig:switch2-vlan-brief}
 \end{figure}
 
-Kết quả \texttt{ping} từ \texttt{PC0} (\texttt{192.168.10.10}) đến gateway \texttt{192.168.10.1} đạt 4/4 gói, mất gói 0\%. \texttt{PC2} cũng \texttt{ping} thành công đến gateway VLAN 30 (\texttt{192.168.30.1}). Tại thời điểm đo, \texttt{PC0} và \texttt{PC2} đều đến được gateway của VLAN tương ứng.
+\subsection{Thiết kế chính sách QoS, tường lửa và kết quả kiểm thử cơ sở}
+\label{subsec:qos-tuong-lua-co-so}
 
-\subsection{Thiết kế chính sách QoS và Tường lửa}
-\label{subsec:thiet-ke-qos-tuong-lua}
-
-\subsubsection*{a) Chính sách kiểm soát truy cập giữa các VLAN}
-
-Do router Cisco 2911 đóng vai trò thiết bị biên giữa các miền VLAN, chính sách bảo mật được mô phỏng bằng Extended ACL tại các subinterface. Các ACL này là bộ lọc lưu lượng theo địa chỉ IP và giao thức; không phải tường lửa theo dõi trạng thái đầy đủ. Ma trận chính sách truy cập đã triển khai được tổng hợp trong Bảng~\ref{tab:ma-tran-chinh-sach-trien-khai}.
+\texttt{Router0} áp dụng hai Extended ACL theo chiều vào: \texttt{GUEST\_IN\_V2} trên \texttt{Gi0/0.30} (chặn VLAN~30 truy cập VLAN~10 và VLAN~20) và \texttt{CAMERA\_IN\_V2} trên \texttt{Gi0/0.20} (chỉ cho phép ICMP \texttt{echo-reply}, TCP nguồn~554 \texttt{established}, UDP đích \texttt{50000--50003} tới \texttt{NVR\_Server} và chặn kết nối khởi tạo trái phép vào VLAN~10) như trình bày ở Bảng~\ref{tab:ma-tran-chinh-sach-trien-khai}.
+Quyền quản trị Secure Shell (SSH) phiên bản~2 được giới hạn riêng cho \texttt{PC0} qua ACL \texttt{MGMT\_ONLY}.
+Kết quả kiểm thử bằng \texttt{PC\_Test} (\texttt{192.168.20.50}) và bộ đếm giao diện dòng lệnh được ghi nhận tại Hình~\ref{fig:acl-guest-in}, Hình~\ref{fig:pc-test-ping} và Hình~\ref{fig:acl-camera-in}.
 
 \begin{table}[H]
 \centering
@@ -284,67 +218,53 @@ Do router Cisco 2911 đóng vai trò thiết bị biên giữa các miền VLAN,
 \label{tab:ma-tran-chinh-sach-trien-khai}
 \fontsize{9.5pt}{13pt}\selectfont
 \renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.9cm}|>{\raggedright\arraybackslash}p{4.8cm}|L|}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{6.0cm}|L|}
 \hline
 \textbf{Nguồn $\rightarrow$ Đích} & \textbf{Chính sách kiểm soát} & \textbf{Bằng chứng} \\ \hline
-Guest (VLAN 30) $\rightarrow$ Trusted (VLAN 10) & Từ chối & ACL \texttt{GUEST\_IN}, bộ đếm \texttt{deny}: 4 \\ \hline
-Guest (VLAN 30) $\rightarrow$ Camera (VLAN 20) & Từ chối & ACL \texttt{GUEST\_IN}, bộ đếm \texttt{deny}: 4 \\ \hline
-Camera (VLAN 20) $\rightarrow$ Trusted (VLAN 10) & Từ chối lưu lượng khởi tạo không thuộc ngoại lệ & ACL \texttt{CAMERA\_IN}, bộ đếm \texttt{deny}: 4 \\ \hline
-Trusted (VLAN 10) $\rightarrow$ Camera (VLAN 20) & Cho phép theo cấu hình hiện tại; nhận phản hồi ICMP & \texttt{ping} từ \texttt{PC0} đến hai camera thành công \\ \hline
+Guest (VLAN 30) $\rightarrow$ Trusted (10) / Camera (20) & Từ chối toàn bộ & ACL \texttt{GUEST\_IN\_V2}, bộ đếm deny: 4--8 matches \\ \hline
+Camera (VLAN 20) $\rightarrow$ Trusted (10) & Từ chối khởi tạo mới; cho phép \texttt{echo-reply} / \texttt{established} / UDP 50000--50003 & ACL \texttt{CAMERA\_IN\_V2}, bộ đếm deny: 4--54 matches \\ \hline
+Trusted (VLAN 10) $\rightarrow$ Camera (20) & Cho phép truy cập giám sát & Ping từ \texttt{PC0/PC3} đến \texttt{IoT0}, \texttt{IoT1} thành công \\ \hline
 \end{tabularx}
 \end{table}
 
-\noindent\textbf{Chính sách \texttt{GUEST\_IN}}\\[2pt]
-ACL \texttt{GUEST\_IN} đặt theo chiều vào trên subinterface \texttt{Gi0/0.30}, chặn lưu lượng từ mạng \texttt{192.168.30.0/24} truy cập vào hai dải \texttt{192.168.10.0/24} và \texttt{192.168.20.0/24}, đồng thời cho phép các loại lưu lượng khác không thuộc hai quy tắc chặn. Khi \texttt{PC2} gửi \texttt{ping} tới \texttt{PC0} và gateway VLAN 20, mỗi quy tắc \texttt{deny} ghi nhận bốn lần khớp như minh họa ở Hình~\ref{fig:acl-guest-in}.
-
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/hinh_2_6_acl_guest_in.png}
+\includegraphics[width=0.9\textwidth]{figures/hinh_2_6_acl_guest_in.png}
 \caption{Bộ đếm của ACL \texttt{GUEST\_IN} xác nhận các quy tắc cách ly VLAN 30}
 \label{fig:acl-guest-in}
 \end{figure}
 
-\noindent\textbf{Chính sách \texttt{CAMERA\_IN}}\\[2pt]
-ACL \texttt{CAMERA\_IN} được áp dụng theo chiều vào của \texttt{Gi0/0.20}. Quy tắc cho phép \texttt{ICMP echo-reply} và các gói TCP có cờ phù hợp với điều kiện \texttt{established} từ VLAN 20 về VLAN 10, sau đó từ chối lưu lượng IP còn lại từ VLAN 20 vào VLAN 10. Quy tắc cuối \texttt{permit ip any any} tránh chặn các lưu lượng khác ngoài phạm vi kiểm soát nêu trên.
-
-Nhóm tạo \texttt{PC\_Test} có địa chỉ \texttt{192.168.20.50/24}, gateway \texttt{192.168.20.1}, kết nối tạm vào \texttt{Fa0/4} của \texttt{Switch2} (VLAN 20). \texttt{PC\_Test} gửi \texttt{ping} tới gateway thành công 4/4 gói nhưng không \texttt{ping} được \texttt{PC0} (\texttt{192.168.10.10}); Router trả về \texttt{Destination host unreachable} (Hình~\ref{fig:pc-test-ping}). Bộ đếm \texttt{deny} của \texttt{CAMERA\_IN} tăng 4 lần, xác nhận gói bị ACL từ chối (Hình~\ref{fig:acl-camera-in}). Sau kiểm thử, \texttt{PC\_Test} đã được gỡ khỏi mô hình và cổng thử nghiệm đưa về VLAN 1.
-
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.82\textwidth]{figures/hinh_2_7_pc_test_ping.png}
+\includegraphics[width=0.86\textwidth]{figures/hinh_2_7_pc_test_ping.png}
 \caption{Kết quả thử nghiệm từ \texttt{PC\_Test}: gateway VLAN 20 phản hồi, \texttt{PC0} bị chặn}
 \label{fig:pc-test-ping}
 \end{figure}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/hinh_2_8_acl_camera_in.png}
+\includegraphics[width=0.92\textwidth]{figures/hinh_2_8_acl_camera_in.png}
 \caption{Bộ đếm ACL \texttt{CAMERA\_IN}: 38 gói \texttt{echo-reply} được phép và 4 gói bị chặn}
 \label{fig:acl-camera-in}
 \end{figure}
 
-Điều kiện \texttt{TCP established} trong ACL chỉ kiểm tra các cờ TCP, không thay thế được stateful firewall. Vì vậy, kết quả kiểm thử xác nhận việc chặn ICMP chủ động và khả năng phản hồi \texttt{ping}, nhưng chưa đủ chứng minh bảo vệ đầy đủ cho mọi ứng dụng và giao thức camera.
-
-\subsubsection*{b) Nhận diện và ưu tiên lưu lượng camera bằng QoS}
-
-Lưu lượng camera được xác định dựa trên hai địa chỉ nguồn \texttt{192.168.20.10} và \texttt{192.168.20.11}, với mạng đích Trusted \texttt{192.168.10.0/24}. Router sử dụng ACL \texttt{CAMERA\_QOS\_ACL} kết hợp \texttt{class-map CAMERA\_TRAFFIC} để nhận diện gói. \texttt{Policy-map CAMERA\_PRIORITY} áp dụng cơ chế Strict Priority với \texttt{priority percent 30} ở chiều ra của cổng \texttt{Gi0/1}, là đường ra nối \texttt{Switch3}. Các thành phần QoS đã cấu hình được tổng hợp trong Bảng~\ref{tab:cac-thanh-phan-qos} và minh họa trên thiết bị ở Hình~\ref{fig:policy-camera-priority}.
+Về QoS, chính sách \texttt{CAMERA\_PRIORITY} (Bảng~\ref{tab:thanh-phan-qos}) gắn theo chiều ra trên \texttt{Gi0/1} với cơ chế Strict Priority (\texttt{priority percent 30}, tương ứng 30.000~kbps trên nền 100~Mbps) tại Hình~\ref{fig:policy-camera-priority} và Hình~\ref{fig:camera-traffic-counter}.
+Trong phép thử bật và tắt QoS với 20 gói ping ở trạng thái mạng rỗi (Bảng~\ref{tab:ping-20-goi}, Hình~\ref{fig:ping-20-qos}), RTT không cải thiện (giữ 13~ms ở \texttt{IoT0} và 12$\rightarrow$13~ms ở \texttt{IoT1}); phép đo 100 gói ping sau hoàn thiện đạt 0\% mất gói (RTT trung bình 31~ms và 26~ms).
+Thử nghiệm phát 200 gói UDP (0,54~Mbps) trên liên kết 10~Mbps cũng chưa tạo đủ tải bão hòa.
+Đối chiếu mục tiêu tại Bảng~\ref{tab:doi-chieu-mo-hinh-co-so} cho thấy hai khoảng trống cốt lõi cần giải quyết ở Mục~2.3 (mở rộng AI số~1) và Mục~2.4 (mở rộng AI số~2).
 
 \begin{table}[H]
 \centering
-\caption{Các thành phần QoS}
-\label{tab:cac-thanh-phan-qos}
+\caption{Các thành phần QoS trên Router0}
+\label{tab:thanh-phan-qos}
 \fontsize{9.5pt}{13pt}\selectfont
 \renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{6.0cm}|L|}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.8cm}|L|}
 \hline
 \textbf{Thành phần} & \textbf{Giá trị đã cấu hình} \\ \hline
-ACL phân loại & \texttt{CAMERA\_QOS\_ACL} \\ \hline
-Class Map & \texttt{CAMERA\_TRAFFIC (match-any)} \\ \hline
-Policy Map & \texttt{CAMERA\_PRIORITY} \\ \hline
-Cơ chế xếp hàng & Strict Priority / \texttt{priority percent 30} \\ \hline
-Interface gắn policy & \texttt{GigabitEthernet0/1 (output)} \\ \hline
-Bandwidth tham chiếu sau điều chỉnh & 100.000~kbit/s (100~Mbps) \\ \hline
-Bandwidth ưu tiên hiển thị & 30.000~kbit/s (30\%) \\ \hline
+ACL phân loại / Class Map & \texttt{CAMERA\_QOS\_ACL} / \texttt{CAMERA\_TRAFFIC} (\texttt{match-any}) \\ \hline
+Policy Map / Cơ chế xếp hàng & \texttt{CAMERA\_PRIORITY} / Strict Priority (\texttt{priority percent 30}) \\ \hline
+Interface gắn policy & \texttt{GigabitEthernet0/1} (output), băng thông tham chiếu 100.000~kbps \\ \hline
 \end{tabularx}
 \end{table}
 
@@ -355,79 +275,497 @@ Bandwidth ưu tiên hiển thị & 30.000~kbit/s (30\%) \\ \hline
 \label{fig:policy-camera-priority}
 \end{figure}
 
-Trước khi điều chỉnh bandwidth tham chiếu của \texttt{Gi0/1} từ 1.000.000~kbit/s xuống 100.000~kbit/s, bộ đếm class \texttt{CAMERA\_TRAFFIC} đã ghi nhận 19 gói (2.432~byte), cho thấy chính sách nhận diện được gói phản hồi từ camera (Hình~\ref{fig:camera-traffic-counter}). Sau khi cập nhật và áp dụng lại policy, ảnh kiểm tra gần nhất cho thấy bộ đếm trở về 0; con số này không phải bằng chứng QoS bị lỗi, nhưng cần phát sinh thêm lưu lượng nếu muốn đo bộ đếm của lần cấu hình cuối.
-
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.85\textwidth]{figures/hinh_2_10_camera_traffic_counter.png}
-\caption{Ví dụ bộ đếm \texttt{CAMERA\_TRAFFIC} tăng lên 19 gói ở lượt kiểm thử trước khi điều chỉnh bandwidth}
+\includegraphics[width=0.9\textwidth]{figures/hinh_2_10_camera_traffic_counter.png}
+\caption{Bộ đếm \texttt{CAMERA\_TRAFFIC} tăng lên 19 gói ở lượt kiểm thử trước khi chỉnh băng thông}
 \label{fig:camera-traffic-counter}
 \end{figure}
 
-\subsubsection*{c) So sánh kết quả thực nghiệm bật/tắt QoS}
-
-Thử nghiệm sử dụng \texttt{PC0} gửi 20 gói ICMP tới từng camera ở hai trạng thái bật và tắt QoS, với các kết quả tổng hợp từ ảnh chụp Command Prompt được trình bày ở Bảng~\ref{tab:ket-qua-ping-qos} và Hình~\ref{fig:ping-20-qos}. Đây là phép đo độ trễ và mất gói trong mô hình hiện có, chưa tạo nghẽn có kiểm soát trên đường truyền.
-
 \begin{table}[H]
 \centering
-\caption{Kết quả \texttt{ping} 20 gói khi bật/tắt QoS}
-\label{tab:ket-qua-ping-qos}
+\caption{Kết quả ping 20 gói khi bật/tắt QoS (trước khi tạo nghẽn)}
+\label{tab:ping-20-goi}
 \fontsize{9.5pt}{13pt}\selectfont
 \renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{0.86\textwidth}{|>{\raggedright\arraybackslash}p{6.5cm}|c|c|}
+\begin{tabularx}{\textwidth}{|L|c|c|}
 \hline
-\textbf{Camera / thông số} & \textbf{Tắt QoS} & \textbf{Bật QoS} \\ \hline
-\texttt{IoT0} -- gói nhận / gói gửi & 20/20 & 19/20 \\ \hline
-\texttt{IoT0} -- tỷ lệ mất gói & 0\% & 5\% \\ \hline
-\texttt{IoT0} -- RTT nhỏ nhất / lớn nhất & 10 / 22~ms & 8 / 19~ms \\ \hline
-\texttt{IoT0} -- RTT trung bình & 13~ms & 13~ms \\ \hline
-\texttt{IoT1} -- gói nhận / gói gửi & 20/20 & 19/20 \\ \hline
-\texttt{IoT1} -- tỷ lệ mất gói & 0\% & 5\% \\ \hline
-\texttt{IoT1} -- RTT nhỏ nhất / lớn nhất & 3 / 19~ms & 4 / 23~ms \\ \hline
-\texttt{IoT1} -- RTT trung bình & 12~ms & 13~ms \\ \hline
+\textbf{Camera / Thông số} & \textbf{Tắt QoS} & \textbf{Bật QoS} \\ \hline
+\texttt{IoT0} -- gói nhận / gửi (mất gói) & 20/20 (0\%) & 19/20 (5\%) \\ \hline
+\texttt{IoT0} -- RTT min / max / trung bình & 10 / 22 / 13~ms & 8 / 19 / 13~ms \\ \hline
+\texttt{IoT1} -- gói nhận / gửi (mất gói) & 20/20 (0\%) & 19/20 (5\%) \\ \hline
+\texttt{IoT1} -- RTT min / max / trung bình & 3 / 19 / 12~ms & 4 / 23 / 13~ms \\ \hline
 \end{tabularx}
 \end{table}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{figures/hinh_2_11_ping_20_qos.png}
-\caption{Các phần thống kê \texttt{ping} 20 gói: tắt và bật QoS đối với hai camera (cắt từ ảnh chụp gốc)}
+\caption{Thống kê ping 20 gói khi tắt và bật QoS đối với hai camera}
 \label{fig:ping-20-qos}
 \end{figure}
 
-Ở hai lần đo này, \texttt{IoT0} có RTT trung bình bằng nhau (13~ms), \texttt{IoT1} tăng nhẹ từ 12~ms lên 13~ms; tỷ lệ mất gói của cả hai camera tăng từ 0\% lên 5\% khi bật QoS. Một gói đầu tiên bị timeout trong mỗi lượt \texttt{ping} sau khi bật QoS, có thể liên quan đến quá trình thiết lập liên lạc, và không đủ căn cứ quy lỗi cho chính sách QoS.
-
-Kết quả hiện tại xác nhận mô hình đã cấu hình chính sách phân loại và ưu tiên lưu lượng, nhưng không chứng minh cải thiện chất lượng truyền tải khi có nghẽn. Cơ chế hàng đợi ưu tiên có ý nghĩa khi nhiều luồng dữ liệu tranh chấp cùng cổng ra. Muốn đánh giá mức giảm độ trễ hay mất gói do QoS, cần tạo lưu lượng cạnh tranh có kiểm soát, lặp lại phép đo và đối chiếu bộ đếm hàng đợi, tốc độ tải và drop trên cổng ra.
-
-\subsubsection*{d) Đánh giá mức độ đáp ứng và giới hạn của mô hình}
-
-Bảng~\ref{tab:doi-chieu-muc-tieu-ket-qua} đối chiếu các yêu cầu thiết kế ban đầu với mức độ đáp ứng đạt được trong mô hình thử nghiệm.
-
 \begin{table}[H]
 \centering
-\caption{Đối chiếu mục tiêu thiết kế và kết quả triển khai}
-\label{tab:doi-chieu-muc-tieu-ket-qua}
+\caption{Đối chiếu mục tiêu thiết kế và kết quả triển khai mô hình cơ sở}
+\label{tab:doi-chieu-mo-hinh-co-so}
 \fontsize{9.5pt}{13pt}\selectfont
 \renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{6.0cm}|L|}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{5.2cm}|L|}
 \hline
-\textbf{Yêu cầu} & \textbf{Mức đáp ứng hiện tại} \\ \hline
-Topology phân tầng / phân chia 3 VLAN & Đã mô phỏng và cấu hình ba VLAN 10, 20, 30 \\ \hline
-Định tuyến giữa VLAN & Subinterface trên \texttt{Router0} hoạt động \texttt{up/up}; gateway được kiểm tra \\ \hline
-Kiểm soát truy cập Guest & Đã thử nghiệm và xác nhận bằng bộ đếm ACL \\ \hline
-Cách ly lưu lượng IoT vào Trusted & Đã thử ICMP từ \texttt{PC\_Test} và xác nhận bộ đếm \texttt{deny} \\ \hline
-QoS ưu tiên camera & Đã tạo và gắn policy 30\%; từng ghi nhận gói khớp \texttt{class-map} \\ \hline
-Cải thiện hiệu năng trong tình trạng nghẽn & Chưa kiểm chứng do chưa tạo tải cạnh tranh có kiểm soát \\ \hline
-Thiết bị điện thoại, NAS của nhóm Trusted & Đề bài nêu ở mức yêu cầu; mô hình đang dùng PC đại diện \\ \hline
+\textbf{Yêu cầu} & \textbf{Mức đáp ứng ở mô hình cơ sở (Mục 2.2)} \\ \hline
+Phân chia 3 VLAN \& Định tuyến liên VLAN & Đạt: VLAN 10, 20, 30 hoạt động; subinterface up/up \\ \hline
+Kiểm soát truy cập Guest \& Camera cơ bản & Đạt ở mức ICMP/TCP cơ bản; chưa chống được ACK Spoof \& quét nội vùng \\ \hline
+Hiệu năng QoS dưới nghẽn \& Luồng video thực & Chưa kiểm chứng bão hòa 10~Mbps trong Packet Tracer (giải quyết ở Mục~2.3 và 2.4) \\ \hline
 \end{tabularx}
 \end{table}
 
-Theo Bảng~\ref{tab:doi-chieu-muc-tieu-ket-qua}, mô hình đáp ứng yêu cầu phân vùng mạng và bảo mật cơ bản cho hệ thống camera gia đình. Camera nằm riêng trong VLAN 20, khách ở VLAN 30 bị chặn truy cập vào VLAN 10 và VLAN 20, còn VLAN 10 dành cho thiết bị tin cậy. Chính sách QoS đã được cấu hình nhưng chưa có đủ số liệu định lượng về lợi ích khi mạng quá tải.
+\section{Mở rộng AI số 1: Ứng dụng Machine Learning trong nhận biết và ngăn chặn tấn công mạng camera (ML-IDS/IPS)}
+\label{sec:ml-ids-ips}
 
-Trong phạm vi mô phỏng hiện tại, điện thoại thông minh, Thiết bị lưu trữ gắn mạng (NAS), lưu lượng video thực tế, máy chủ lưu trữ hình ảnh và kết nối Internet chưa được triển khai, nên các chức năng này chưa được kiểm chứng. Nếu mở rộng về sau, có thể bổ sung các thiết bị tương ứng và kịch bản kiểm thử nghẽn mạng với thông số tải đầu vào xác định rõ ràng.
+Kiến trúc phân vùng 3~VLAN kết hợp Extended ACL ở Mục~2.2 mới giải quyết được bài toán cách ly biên mạng cơ bản, nhưng các bộ lọc gói tĩnh tại router vẫn chưa đủ khả năng phát hiện các hành vi tấn công tinh vi xuất phát từ chính camera bị chiếm quyền hoặc từ các nút nội bộ trong cùng VLAN.
+Mục~2.3 trình bày đặc tả kỹ thuật, phương án cài đặt mã nguồn Python và kết quả thực nghiệm cho hệ thống \texttt{ML-IDS/IPS} tích hợp trực tiếp trên nút Edge AI (\texttt{192.168.10.20}), chuyển đổi mô hình bảo mật từ phòng thủ thụ động sang giám sát hành vi chủ động và cô lập động theo ngữ cảnh.
 
-\subsubsection*{Kết luận mục 2.2}
+\subsection{Đặt vấn đề bảo mật bổ sung và kiến trúc ML-IDS/IPS tích hợp ngữ cảnh Edge AI}
+\label{subsec:van-de-bao-mat-ml}
 
-Hệ thống mạng camera gia đình được mô phỏng trên Cisco Packet Tracer với kiến trúc rút gọn gồm một router, hai switch, một AP, bốn PC và hai camera. Mạng chia thành ba VLAN theo vai trò sử dụng, mỗi VLAN có gateway riêng. Hai ACL \texttt{GUEST\_IN} và \texttt{CAMERA\_IN} được kiểm thử bằng \texttt{ping} và bộ đếm \texttt{match} trên router. Trong các tình huống đã thử, lưu lượng bị chặn đúng như cấu hình; kết quả chỉ áp dụng cho các tình huống này.
+\subsubsection*{a) Giới hạn của Extended ACL phi trạng thái và nguy cơ tấn công IoT/Camera}
 
-Về QoS, chính sách \texttt{CAMERA\_PRIORITY} được gắn tại cổng ra \texttt{Gi0/1} với Strict Priority 30\% cho lưu lượng camera. Khi so sánh bật/tắt QoS lúc mạng chưa nghẽn, không thấy độ trễ cải thiện. Vì vậy, báo cáo chỉ kết luận rằng QoS đã được thiết lập và kiểm tra khả năng nhận diện lưu lượng. Hiệu quả của QoS khi nghẽn mạng chưa được đánh giá; cần bổ sung kịch bản nghẽn mạng để đo.
+Khi một camera trong VLAN~20 (\texttt{192.168.20.10} hoặc \texttt{192.168.20.11}) bị chiếm quyền điều khiển thông qua mật khẩu yếu hoặc lỗ hổng phần mềm hệ thống~\cite{mic2024camera, antonakakis2017understanding}, mô hình Extended ACL tĩnh trên \texttt{Router0} bộc lộ ba khoảng trống cốt lõi:
+\begin{enumerate}
+    \item Lỗ hổng lọc phi trạng thái của từ khóa \texttt{established}~\cite{nist80041} cho phép gói TCP gắn cờ ACK giả mạo đi thẳng vào VLAN~10.
+    \item Điểm mù lưu lượng nội vùng do thiết bị cùng VLAN~20 giao tiếp qua \texttt{Switch2} mà không đi qua router.
+    \item Khó phân biệt giữa đợt tăng bitrate video hợp lệ (4,096~Mbps) với tấn công DDoS hoặc UDP Flood.
+\end{enumerate}
+Từ đó, hệ thống \texttt{ML-IDS/IPS} tập trung nhận diện và xử lý bốn nhóm mối đe dọa mục tiêu: quét cổng và dịch chuyển ngang (\texttt{PortScan}), dò mật khẩu dịch vụ quản trị hoặc RTSP (\texttt{BruteForce}), phát tán lưu lượng UDP tràn băng thông 5,0~Mbps (\texttt{DDoS\_Flood}) và giả mạo cờ TCP ACK (\texttt{ACK\_Spoof}).
+
+\subsubsection*{b) Kiến trúc 3 tầng tại nút Edge AI (192.168.10.20)}
+
+Thay vì bổ sung tường lửa phần cứng đắt đỏ, kiến trúc đề xuất tận dụng nút Edge AI tại \texttt{192.168.10.20} (VLAN~10) để vận hành mô hình \texttt{ML-IDS/IPS} 3~tầng khép kín (Hình~\ref{fig:kien-truc-ml-ids-ips}):
+\begin{itemize}
+    \item \textbf{Tầng 1 (Thu thập và trích xuất ngữ cảnh):} Thu thập siêu dữ liệu gói tin thông qua phản chiếu cổng switch (SPAN) hoặc hàm chặn bắt không chặn tại \texttt{EgressQoSScheduler.enqueue()}, gom theo cửa sổ trượt $\Delta t = 2{,}0\text{ s}$ kèm cờ ngữ cảnh \texttt{ai\_event\_active}.
+    \item \textbf{Tầng 2 (Bộ phát hiện lai):} Chạy song song nhánh học có giám sát bằng thuật toán \texttt{LightGBM}~\cite{ke2017lightgbm} (phân loại 5 lớp) và nhánh học không giám sát bằng \texttt{Isolation Forest}~\cite{liu2008isolation} (phát hiện bất thường chưa từng gặp).
+    \item \textbf{Tầng 3 (Phản ứng phân cấp):} Thực thi cơ chế giảm mức ưu tiên (\texttt{Soft Throttling}) và cô lập động (\texttt{Dynamic Quarantine}) kèm sinh quy tắc ACL Cisco IOS cho \texttt{Router0}.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    layer/.style={draw=#1!75!black, fill=#1!6, rounded corners=4pt, thick, minimum width=15.0cm, minimum height=3.75cm},
+    box/.style={draw=#1!70!black, fill=white, rounded corners=3pt, semithick, minimum height=2.2cm, align=center, font=\footnotesize},
+    arr/.style={-{Stealth[length=2.4mm]}, thick, color=black!75}
+]
+% Layer 1
+\node[layer=blue] (L1bg) at (0, 9.6) {};
+\node[anchor=north west, font=\small\bfseries, text=blue!70!black] at ($(L1bg.north west)+(0.25,-0.15)$) {Tầng 1: Thu thập siêu dữ liệu \& Trích xuất đặc trưng (\texttt{192.168.10.20})};
+\node[box=blue, text width=4.3cm] (span) at (-4.8, 9.15) {\textbf{SPAN / Tap không chặn}\\\scriptsize\texttt{EgressQoSScheduler}\\\scriptsize\texttt{.enqueue()}};
+\node[box=blue, text width=4.3cm] (win) at (0.0, 9.15) {\textbf{Cửa sổ trượt} $\Delta t = 2{,}0\text{ s}$\\Bước trượt $1{,}0\text{ s}$\\+ 16 đặc trưng};
+\node[box=blue, text width=4.3cm] (ctx) at (4.8, 9.15) {\textbf{Ngữ cảnh Edge AI}\\Cờ \texttt{ai\_event\_active}\\\& \texttt{dscp\_value}};
+\draw[arr] (span) -- (win);
+\draw[arr] (ctx) -- (win);
+
+% Layer 2
+\node[layer=orange] (L2bg) at (0, 4.8) {};
+\node[anchor=north west, font=\small\bfseries, text=orange!75!black] at ($(L2bg.north west)+(0.25,-0.15)$) {Tầng 2: Bộ phát hiện lai song song (\texttt{HybridMLDetector})};
+\node[box=orange, text width=6.6cm] (lgbm) at (-3.55, 4.35) {\textbf{LightGBM (Có giám sát -- 5 lớp)}\\Normal, PortScan, BruteForce, DDoS\_Flood, ACK\_Spoof\\Ngưỡng $P_{\text{sup}}(y \neq \text{Normal}\mid x_t) \geq 0{,}85$};
+\node[box=orange, text width=6.6cm] (iforest) at (3.55, 4.35) {\textbf{Isolation Forest (Không giám sát)}\\Huấn luyện trên baseline sạch (IDLE \& EVENT)\\Ngưỡng $s_{\text{iforest}}(x_t) \geq 0{,}72$};
+
+% Layer 3
+\node[layer=red] (L3bg) at (0, 0.0) {};
+\node[anchor=north west, font=\small\bfseries, text=red!75!black] at ($(L3bg.north west)+(0.25,-0.15)$) {Tầng 3: Bộ phản ứng tự động (\texttt{IPSResponseEngine})};
+\node[box=red, text width=4.3cm] (hyst) at (-4.8, -0.45) {\textbf{Security Hysteresis}\\$k = 2$ cửa sổ hoặc\\tức thì nếu \texttt{ACK Spoof}};
+\node[box=red, text width=4.3cm] (soft) at (0.0, -0.45) {\textbf{Mức 1: Soft Throttling}\\Hạ xuống \texttt{class-default}\\theo dõi lưu lượng};
+\node[box=red, text width=4.3cm] (quar) at (4.8, -0.45) {\textbf{Mức 2: Dynamic Quarantine}\\Blocklist TTL 300~s + sinh\\ACL \texttt{CAMERA\_IN} trên Router0};
+\draw[arr] (hyst) -- (soft);
+\draw[arr] (soft) -- (quar);
+
+% Clean inter-layer arrows in the 1.05cm whitespace gaps
+\draw[arr, blue!70!black, line width=1.1pt] (L1bg.south) -- (L2bg.north);
+\draw[arr, orange!80!black, line width=1.1pt] (L2bg.south) -- (L3bg.north);
+\end{tikzpicture}%
+}
+\caption{Kiến trúc 3 tầng ML-IDS/IPS tích hợp ngữ cảnh Edge AI tại nút \texttt{192.168.10.20}}
+\label{fig:kien-truc-ml-ids-ips}
+\end{figure}
+
+\subsection{Đặc tả kỹ thuật tập đặc trưng luồng mạng và mô hình học máy}
+\label{subsec:dac-ta-dac-trung-mo-hinh}
+
+\subsubsection*{a) Trích xuất đặc trưng cửa sổ trượt và đồng bộ biến ngữ cảnh Edge AI}
+
+Hệ thống không giải mã nội dung gói tin nhằm tránh chi phí kiểm tra sâu gói tin (DPI), đồng thời bảo đảm quyền riêng tư và tương thích lưu lượng mã hóa HTTPS hoặc SRTP, mà trích xuất 16 đặc trưng thống kê tầng mạng và giao vận trong từng cửa sổ trượt $\Delta t = 2{,}0\text{ s}$ với bước trượt $1{,}0\text{ s}$ (Bảng~\ref{tab:16-dac-trung}).
+Việc đồng bộ cờ \texttt{ai\_event\_active} và Điểm mã dịch vụ phân biệt (DSCP) giúp mô hình phân biệt chính xác luồng video sự kiện hợp lệ (4,096~Mbps, nhãn DSCP Expedited Forwarding (EF)) với lưu lượng tấn công tràn băng thông khi \texttt{ai\_event\_active = 0}.
+
+\begin{table}[H]
+\centering
+\caption{Đặc tả tập 16 đặc trưng luồng mạng kết hợp ngữ cảnh Edge AI}
+\label{tab:16-dac-trung}
+\fontsize{8.5pt}{11.5pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.7cm}|>{\raggedright\arraybackslash}p{4.6cm}|>{\raggedright\arraybackslash}p{2.3cm}|L|}
+\hline
+\textbf{Nhóm đặc trưng} & \textbf{Tên đặc trưng} & \textbf{Kiểu / Đơn vị} & \textbf{Ý nghĩa phát hiện tấn công} \\ \hline
+Lưu lượng \& Tốc độ & \texttt{packets\_per\_sec}, \texttt{bytes\_per\_sec} & Số thực & Phát hiện bão gói tin và băng thông vượt trần DDoS / UDP Flood \\ \hline
+Lưu lượng \& Tốc độ & \texttt{mean\_pkt\_len}, \texttt{std\_pkt\_len} & Số thực (byte) & Phân biệt gói video lớn ($\approx 1.050$--$1.400\text{ B}$) với gói flood/scan nhỏ ($\approx 54$--$90\text{ B}$) \\ \hline
+Thời gian đến & \texttt{iat\_mean}, \texttt{iat\_std} & Số thực (ms) & Đo khoảng thời gian giữa các gói đến liên tiếp (IAT) và tính chu kỳ botnet \\ \hline
+Cờ điều khiển TCP & \texttt{syn\_count}, \texttt{ack\_count}, \texttt{rst\_count}, \texttt{syn\_ack\_ratio} & Số nguyên / thực & Nhận diện SYN Flood, quét cổng, Brute-force (nhiều RST) và ACK Spoofing \\ \hline
+Hành vi quét & \texttt{unique\_dst\_ports}, \texttt{unique\_dst\_ips} & Số nguyên & Số cổng đích và IP đích phân biệt trong cửa sổ $\Delta t$ \\ \hline
+Ngữ cảnh giao thức & \texttt{dst\_port\_is\_mgmt}, \texttt{unsolicited\_ack\_flag} & Nhị phân (0/1) & Đánh dấu cổng nhạy cảm (22, 80, 443, 554) và gói TCP ACK không có phiên trước \\ \hline
+Ngữ cảnh Edge AI & \texttt{ai\_event\_active}, \texttt{dscp\_value} & 0/1 \& Số nguyên & Đồng bộ trạng thái có người và nhãn DSCP (0, 34=AF41, 46=EF) từ Mục~2.4 \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsubsection*{b) Mô hình phát hiện lai và chỉ số mục tiêu}
+
+{\sloppy Bộ phát hiện lai kết hợp nhánh học có giám sát \texttt{LightGBM}~\cite{ke2017lightgbm} với 5 lớp (\texttt{Normal}, \texttt{PortScan}, \texttt{BruteForce}, \texttt{DDoS\_Flood}, \texttt{ACK\_Spoof}) và nhánh học không giám sát \texttt{Isolation Forest}~\cite{liu2008isolation} huấn luyện trên tập cơ sở sạch ở cả hai pha \texttt{IDLE} và \texttt{EVENT}.\par}
+Cảnh báo kích hoạt khi xác suất phân loại vượt ngưỡng $P_{\text{sup}}(y \neq \text{Normal} \mid x_t) \geq 0{,}85$ hoặc điểm bất thường chuẩn hóa $s_{\text{iforest}}(x_t) \geq 0{,}72$.
+Các ngưỡng chỉ số hiệu năng mục tiêu (KPI), gồm Tỷ lệ báo động giả (FPR), Thời gian phát hiện (TTD) và Thời gian cô lập (TTM), được quy định tại Bảng~\ref{tab:kpi-ml-ids-ips}.
+
+\begin{table}[H]
+\centering
+\caption{Chỉ tiêu hiệu năng mục tiêu (KPI) cho hệ thống ML-IDS/IPS}
+\label{tab:kpi-ml-ids-ips}
+\fontsize{9.5pt}{13pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.8cm}|>{\raggedright\arraybackslash}p{3.0cm}|L|}
+\hline
+\textbf{Chỉ số đánh giá (KPI)} & \textbf{Ngưỡng mục tiêu} & \textbf{Ý nghĩa kỹ thuật đối với hệ thống mạng camera} \\ \hline
+Thời gian suy luận & $\leq 5{,}0\text{ ms/luồng}$ & Không gây trễ hàng đợi hay ảnh hưởng luồng video \texttt{YOLOv8n} \\ \hline
+Tỷ lệ phát hiện (Recall) & $\geq 95{,}0\%$ & Không bỏ sót quét cổng, brute-force, UDP flood và giả mạo cờ ACK \\ \hline
+Tỷ lệ báo động giả (FPR) & $\leq 1{,}0\%$ & Ngăn khóa nhầm camera sạch \texttt{IoT0} khi chuyển pha \texttt{IDLE} $\leftrightarrow$ \texttt{EVENT} \\ \hline
+TTD / TTM & $\leq 4{,}0\text{ s}$ / $\leq 6{,}0\text{ s}$ & Phát hiện sớm và cô lập trước khi tràn bộ đệm \texttt{Gi0/1} \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Thiết kế cài đặt và cơ chế ngăn chặn tự động}
+\label{subsec:thiet-ke-cai-dat-ips}
+
+\subsubsection*{a) Tích hợp các mô-đun Python vào hệ thống mô phỏng}
+
+Bộ mã nguồn \texttt{ML-IDS/IPS} được triển khai mô-đun hóa trên Python (\texttt{LightGBM}, \texttt{Scikit-learn}, \texttt{NumPy}) gồm các thành phần tại Bảng~\ref{tab:module-ml-ids-ips}, móc nối trực tiếp vào hàng đợi \texttt{EgressQoSScheduler} và trạng thái \texttt{EdgePersonDetector}.
+
+\begin{table}[H]
+\centering
+\caption{Danh mục mô-đun phần mềm ML-IDS/IPS và điểm tích hợp}
+\label{tab:module-ml-ids-ips}
+\fontsize{8.5pt}{11.5pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.6cm}|>{\raggedright\arraybackslash}p{5.2cm}|L|}
+\hline
+\textbf{Thành phần mã nguồn} & \textbf{Vai trò chức năng chi tiết} & \textbf{Điểm móc nối vào kiến trúc hệ thống} \\ \hline
+\texttt{packet\_models.py} & Định nghĩa \texttt{SimulatedPacket}, \texttt{StaticACLFilter} (\texttt{CAMERA\_IN}) và \texttt{EgressQoSScheduler} (10~Mbps) & Kế thừa giao diện \texttt{EgressQoSScheduler} từ \texttt{network\_simulator.py} \\ \hline
+\texttt{traffic\_feature\_extractor.py} & Duy trì bộ đệm cửa sổ trượt 2,0~s, theo dõi phiên TCP VLAN~10 $\rightarrow$ 20, trích xuất 16 đặc trưng & Gắn tap không chặn tại đầu vào \texttt{enqueue()} và đọc \texttt{ai\_event\_active} \\ \hline
+\texttt{ml\_ids\_detector.py} & Huấn luyện và suy luận song song \texttt{LightGBM} (5 lớp) + \texttt{IsolationForest} trên tập cơ sở sạch & Nhận vector đặc trưng; xuất kết quả sang \texttt{IPSResponseEngine} \\ \hline
+\texttt{ips\_response\_engine.py} & Quản lý bộ đếm hysteresis ($k = 2$), Soft Throttling, danh sách chặn TTL 300~s và sinh lệnh IOS & Loại bỏ gói vi phạm trước khi xếp hàng và xuất ACL cho \texttt{Router0} \\ \hline
+\texttt{attack\_simulator.py} \& \texttt{run\_chapter4\_experiment.py} & Sinh tải nền 6,5~Mbps, luồng sạch \texttt{IoT0} và 4 kịch bản tấn công từ \texttt{IoT1}; đo KPI tự động & Chạy kiểm chứng đồng bộ 3 chế độ và từng kịch bản tấn công \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsubsection*{b) Cơ chế chống chặn nhầm và cô lập động}
+
+Để tránh chặn nhầm camera sạch khi chuyển pha bitrate, \texttt{IPSResponseEngine} áp dụng quy trình \texttt{Security Hysteresis} ($k = 2$ cửa sổ liên tiếp hoặc kích hoạt tức thì nếu \texttt{unsolicited\_ack\_flag = 1} với xác suất $\geq 0{,}85$): Mức~1 (\texttt{Soft Throttling}) hạ luồng nghi vấn xuống \texttt{class-default}; Mức~2 (\texttt{Dynamic Quarantine}) đưa IP nguồn vào danh sách chặn động (TTL~300~s) và sinh quy tắc Cisco IOS chèn đầu danh sách \texttt{CAMERA\_IN} ở dòng~5:
+\begin{lstlisting}[basicstyle=\ttfamily\small, caption={Quy tắc Cisco IOS ACL sinh động cho Router0 khi cô lập \texttt{192.168.20.11}}, label={lst:dynamic-acl-ios}]
+ip access-list extended CAMERA_IN
+ 5 deny ip host 192.168.20.11 any log
+ 10 permit icmp 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255 echo-reply
+ 20 permit tcp 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255 established
+ 30 deny ip 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255
+ 40 permit ip any any
+\end{lstlisting}
+
+\subsection{Kịch bản giả lập tấn công và kết quả thực nghiệm kiểm chứng}
+\label{subsec:ket-qua-ml-ids-ips}
+
+\subsubsection*{a) Thiết lập dữ liệu và ma trận đối chiếu ba chế độ bảo vệ}
+
+Kế thừa phương pháp luận chuẩn hóa từ các bộ dữ liệu IoT như CICIoT2023~\cite{neto2023ciciot2023} và BoT-IoT~\cite{koroniotis2019botiot}, bộ mô phỏng tổng hợp 1.354 mẫu cửa sổ luồng, chia theo tỷ lệ 70\% huấn luyện, 15\% kiểm định và 15\% kiểm thử độc lập (204 mẫu).
+Trên tập kiểm thử độc lập, \texttt{HybridMLDetector} đạt thời gian suy luận 0,127~ms/luồng trên bộ xử lý trung tâm (CPU), Recall = 100,00\% và FPR = 0,00\% ở cả 5 lớp.
+
+\subsubsection*{b) Kết quả đối chiếu hiệu năng dưới tải nền nghẽn 6,5 Mbps}
+
+Trong kịch bản tích hợp 30~giây trên liên kết \texttt{Gi0/1 = 10,0 Mbps} kèm tải nền VLAN~10 ở mức 6,5~Mbps, camera \texttt{IoT0} chạy bình thường (\texttt{IDLE} 0--10~s, \texttt{EVENT} 10--20~s, \texttt{IDLE} 20--30~s) trong khi \texttt{IoT1} bị chiếm quyền phát \texttt{DDoS\_Flood} (5,0~Mbps tại $t = 8$--22~s) và \texttt{ACK\_Spoof} ($t = 22$--28~s).
+Kết quả tại Bảng~\ref{tab:doi-chieu-3-che-do-ips} cho thấy \texttt{ML-IPS} phát hiện sau 1,06~s và cô lập hoàn toàn \texttt{IoT1} sau 2,06~s, kéo tỷ lệ mất gói tải nền VLAN~10 từ 14,93\% xuống 3,26\% và giữ 0,00\% mất gói cho \texttt{IoT0}.
+Kiểm chứng riêng từng tấn công tại Bảng~\ref{tab:kiem-chung-4-tan-cong} và Hình~\ref{fig:bieu-do-ml-ips} xác nhận cả 4/4 kịch bản đều đạt KPI (TTD 1,00--1,02~s; TTM 1,01--2,02~s).
+
+\begin{table}[H]
+\centering
+\caption{Đối chiếu 3 chế độ bảo vệ trên liên kết 10 Mbps dưới tải nền 6,5 Mbps}
+\label{tab:doi-chieu-3-che-do-ips}
+\fontsize{8.5pt}{11.5pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{|L|c|c|c|c|c|c|}
+\hline
+\textbf{Chế độ bảo vệ} & \textbf{\shortstack{Mất gói\\IoT0 (\%)}} & \textbf{\shortstack{Trễ IoT0\\(ms)}} & \textbf{\shortstack{Báo giả\\IoT0}} & \textbf{\shortstack{Mất gói\\nền (\%)}} & \textbf{\shortstack{Tỷ lệ\\chặn (\%)}} & \textbf{\shortstack{TTD / TTM\\(s)}} \\ \hline
+1. Chỉ dùng Extended ACL tĩnh & 0,00 & 4,48 & 0 & 14,93 & 48,52 & --- / --- \\ \hline
+2. Bật ML-IDS (Phát hiện) & 0,00 & 4,48 & 0 & 14,93 & 48,52 & 1,06 / --- \\ \hline
+3. Bật ML-IPS (Cô lập động) & 0,00 & 4,29 & 0 & 3,26 & 89,88 & 1,06 / 2,06 \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả kiểm chứng phát hiện và cô lập riêng cho 4 kịch bản tấn công ($t = 4{,}0\text{ s}$)}
+\label{tab:kiem-chung-4-tan-cong}
+\fontsize{9pt}{12pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|L|c|c|c|c|c|}
+\hline
+\textbf{Kịch bản tấn công} & \textbf{Nhãn nhận diện} & \textbf{TTD (s)} & \textbf{TTM (s)} & \textbf{Số gói bị IPS chặn} & \textbf{Đạt KPI} \\ \hline
+\texttt{PortScan} & \texttt{PortScan} & 1,00 & 2,01 & 377 & Đạt \\ \hline
+\texttt{BruteForce} & \texttt{BruteForce} & 1,01 & 2,01 & 568 & Đạt \\ \hline
+\texttt{DDoS\_Flood} (5,0~Mbps) & \texttt{DDoS\_Flood} & 1,02 & 2,02 & 78.002 & Đạt \\ \hline
+\texttt{ACK\_Spoof} (vượt bộ lọc) & \texttt{ACK\_Spoof} & 1,01 & 1,01 & 360 & Đạt \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize]
+% Left subplot: Background packet loss comparison
+\begin{scope}[xshift=0cm]
+    \node[font=\small\bfseries] at (2.4, 4.45) {Mất gói tải nền VLAN 10 (\%)};
+    \draw[->] (0,0) -- (0,3.9);
+    \draw[->] (0,0) -- (4.9,0);
+    \foreach \y/\lbl in {0/0, 1.125/5, 2.25/10, 3.375/15} {
+        \draw[gray!35, dashed] (0,\y) -- (4.7,\y);
+        \node[left] at (0,\y) {\lbl\%};
+    }
+    % Bars (scale: 15% = 3.375cm => 1% = 0.225cm)
+    \fill[red!70!black] (0.65,0) rectangle (1.95,3.359);
+    \node[above, font=\footnotesize\bfseries, red!70!black] at (1.3,3.359) {14,93\%};
+    \node[below, align=center] at (1.3,-0.12) {ACL tĩnh /\\ML-IDS};
+
+    \fill[teal!75!black] (2.85,0) rectangle (4.15,0.734);
+    \node[above, font=\footnotesize\bfseries, teal!75!black] at (3.5,0.734) {3,26\%};
+    \node[below, align=center] at (3.5,-0.12) {ML-IPS\\(Cô lập động)};
+\end{scope}
+
+% Right subplot: TTD vs TTM across 4 attacks
+\begin{scope}[xshift=6.6cm]
+    \node[font=\small\bfseries] at (4.4, 4.45) {Thời gian phát hiện (TTD) và cô lập (TTM) (s)};
+    \draw[->] (0,0) -- (0,3.9);
+    \draw[->] (0,0) -- (8.8,0);
+    \foreach \y/\lbl in {0/0{,}0, 1.35/1{,}0, 2.7/2{,}0} {
+        \draw[gray!35, dashed] (0,\y) -- (8.6,\y);
+        \node[left] at (0,\y) {\lbl};
+    }
+    % 1. PortScan: TTD 1.00 (1.35), TTM 2.01 (2.714)
+    \fill[blue!70] (0.5,0) rectangle (1.1,1.35);
+    \node[above, font=\scriptsize] at (0.8,1.35) {1,00};
+    \fill[orange!85!black] (1.18,0) rectangle (1.78,2.714);
+    \node[above, font=\scriptsize] at (1.48,2.714) {2,01};
+    \node[below] at (1.14,-0.12) {\texttt{PortScan}};
+
+    % 2. BruteForce: TTD 1.01 (1.364), TTM 2.01 (2.714)
+    \fill[blue!70] (2.6,0) rectangle (3.2,1.364);
+    \node[above, font=\scriptsize] at (2.9,1.364) {1,01};
+    \fill[orange!85!black] (3.28,0) rectangle (3.88,2.714);
+    \node[above, font=\scriptsize] at (3.58,2.714) {2,01};
+    \node[below] at (3.24,-0.12) {\texttt{BruteForce}};
+
+    % 3. DDoS_Flood: TTD 1.02 (1.377), TTM 2.02 (2.727)
+    \fill[blue!70] (4.7,0) rectangle (5.3,1.377);
+    \node[above, font=\scriptsize] at (5.0,1.377) {1,02};
+    \fill[orange!85!black] (5.38,0) rectangle (5.98,2.727);
+    \node[above, font=\scriptsize] at (5.68,2.727) {2,02};
+    \node[below] at (5.34,-0.12) {\texttt{DDoS\_Flood}};
+
+    % 4. ACK_Spoof: TTD 1.01 (1.364), TTM 1.01 (1.364)
+    \fill[blue!70] (6.8,0) rectangle (7.4,1.364);
+    \node[above, font=\scriptsize] at (7.1,1.364) {1,01};
+    \fill[orange!85!black] (7.48,0) rectangle (8.08,1.364);
+    \node[above, font=\scriptsize] at (7.78,1.364) {1,01};
+    \node[below] at (7.44,-0.12) {\texttt{ACK\_Spoof}};
+
+    % Legend positioned cleanly in top-right blank space
+    \fill[blue!70] (5.1,3.55) rectangle (5.45,3.75);
+    \node[right, font=\scriptsize] at (5.52,3.65) {TTD (s)};
+    \fill[orange!85!black] (7.15,3.55) rectangle (7.5,3.75);
+    \node[right, font=\scriptsize] at (7.57,3.65) {TTM (s)};
+\end{scope}
+\end{tikzpicture}%
+}
+\caption{Biểu đồ đối chiếu tỷ lệ mất gói và thời gian cô lập 4 kịch bản tấn công dưới ML-IPS}
+\label{fig:bieu-do-ml-ips}
+\end{figure}
+
+\section{Mở rộng AI số 2: Cài đặt thực nghiệm và đánh giá mô-đun Edge AI điều phối luồng và QoS dưới nghẽn}
+\label{sec:edge-ai-qos}
+
+\subsection{Đặt vấn đề và kiến trúc tích hợp Edge AI (YOLOv8n) \& Context-Aware QoS}
+\label{subsec:kien-truc-edge-ai-qos}
+
+\subsubsection*{a) Những khoảng trống kỹ thuật từ Chương 1 và Mục 2.2}
+
+Mô hình Packet Tracer ở Mục~2.2 (Bảng~\ref{tab:doi-chieu-mo-hinh-co-so}) đã tách 3~VLAN (\texttt{10 TRUSTED}, \texttt{20 CAMERA}, \texttt{30 GUEST}), cấu hình \texttt{Gi0/1} là Access VLAN~10 nối \texttt{Switch3} và \texttt{NVR\_Server} (\texttt{.10.20}), còn \texttt{Gi0/0} làm Trunk~802.1Q, áp dụng \texttt{CAMERA\_IN\_V2} và \texttt{GUEST\_IN\_V2} (Bảng~\ref{tab:ma-tran-chinh-sach-trien-khai}) và đạt 0\% mất gói với 100 gói ping, RTT trung bình 31~ms (\texttt{IoT0}) và 26~ms (\texttt{IoT1}).
+Tuy nhiên, còn ba hạn chế kỹ thuật cần giải quyết triệt để:
+\begin{itemize}
+    \item \textbf{Chưa kiểm chứng QoS khi bão hòa 10~Mbps và thiếu video thực:} Mục~2.2.2 mới thử tải UDP mức 0,54--1,24~Mbps (0\% mất gói ở cả hai trạng thái bật và tắt QoS); chỉ tiêu khi tải nền bão hòa (độ trễ $\leq 20\text{ ms}$, mất gói $\leq 1\%$ theo Bảng~\ref{tab:yeu-cau-ky-thuat}) và tỷ lệ vỡ khung hình video tại \texttt{NVR\_Server} chưa được đánh giá.
+    \item \textbf{Static QoS 30\% rớt gói nặng khi liên kết còn 10~Mbps:} Trên liên kết 100~Mbps, LLQ 30\% (30~Mbps) dư tải mức thiết kế 10,16~Mbps (Mục~1.2.1). Khi thu hẹp liên kết về 10,0~Mbps, trần 30\% chỉ còn 3,0~Mbps; theo cơ chế kiểm soát ngầm định của LLQ (Mục~1.3.2,~\cite{cisco_ios_qos_llq}), hai camera 1080p phát \texttt{main-stream} liên tục (8,192~Mbps thuần; 8,47~Mbps trên trunk) sẽ bị cắt gói hàng loạt ngay trong hàng đợi ưu tiên.
+    \item \textbf{Lãng phí băng thông và lưu trữ lúc cảnh tĩnh:} Ghi hình \texttt{main-stream} 24/7 gây tốn băng thông và dung lượng lưu trữ (Mục~2.1.1), trong khi các bộ phát hiện chuyển động đơn thuần dễ báo động giả do xe cộ lướt qua, lá cây rung hoặc thay đổi ánh sáng.
+\end{itemize}
+
+\subsubsection*{b) Kiến trúc hệ thống tích hợp Hướng 2 -- Edge AI (YOLOv8n) \& Context-Aware QoS}
+
+Mô-đun Hướng~2 tích hợp mô hình tiền huấn luyện nhẹ \texttt{YOLOv8n} (ONNX~416px) tại nút \texttt{NVR\_Server} (\texttt{192.168.10.20}) trên nền VLAN, quy hoạch IP và ACL của Mục~2.2 (Hình~\ref{fig:kien-truc-edge-ai-qos}), loại bỏ khâu tự huấn luyện và tổng quát hóa tốt trên video camera thực tế.
+Nguyên lý phối hợp khép kín giữa tầng ứng dụng và tầng mạng gồm ba bước:
+\begin{enumerate}
+    \item \textbf{Bước 1 -- Phân tích ngữ cảnh tại \texttt{NVR\_Server} (\texttt{.10.20}):} Luồng từ \texttt{IoT0} (\texttt{.20.10}) và \texttt{IoT1} (\texttt{.20.11}) đi qua \texttt{Router0} (\texttt{Gi0/0.20} $\rightarrow$ \texttt{Gi0/1}) tới đích duy nhất \texttt{NVR\_Server} qua UDP \texttt{50000--50003} (\texttt{CAMERA\_IN\_V2}). Mô hình \texttt{YOLOv8n} lọc riêng lớp \texttt{person} (Common Objects in Context (COCO) ID~0~\cite{lin2014coco}) kèm hysteresis 1,5--2,5~giây để phân biệt \texttt{IDLE} và \texttt{EVENT}; \texttt{PC0} xem giám sát nội bộ qua \texttt{Switch3} (VLAN~10).
+    \item \textbf{Bước 2 -- Điều phối luồng phát và gán nhãn DSCP:} \texttt{NVR\_Server} điều khiển luồng qua RTSP TCP~554 (\texttt{established}; nếu dùng ONVIF qua HTTPS thật cần mở thêm TCP~443). Lúc \texttt{IDLE}, camera chỉ phát \texttt{sub-stream} (0,512~Mbps, nhãn DSCP Assured Forwarding 41 (AF41) = 34); lúc \texttt{EVENT}, chỉ camera phát hiện có người được nâng lên \texttt{main-stream} (4,096~Mbps theo Bảng~\ref{tab:thong-so-bitrate-fpt}, nhãn DSCP EF = 46).
+    \item {\sloppy \textbf{Bước 3 -- Phân lớp QoS kèm vùng tin cậy trên \texttt{Gi0/1}:} Tệp cấu hình \texttt{router\_cisco2911\_ai\_ready.cfg} sử dụng \texttt{class-map match-all} kết hợp ACL \texttt{CAMERA\_QOS\_V2} và DSCP chống giả mạo EF~\cite{cisco_ios_qos_llq}: \texttt{CAMERA\_EVENT\_MAIN} (LLQ \texttt{priority percent 50} = 5,0~Mbps), \texttt{CAMERA\_IDLE\_SUB} (CBWFQ \texttt{bandwidth percent 15} = 1,5~Mbps) và \texttt{class-default} (\texttt{fair-queue}). Trên liên kết 10,0~Mbps, chính sách tối ưu cho một camera sự kiện (4,608~Mbps).\par}
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth, trim=0 0 0 34, clip]{figures/hinh_2_14_kien_truc_edge_ai_qos.png}
+\caption{Kiến trúc Edge AI (\texttt{YOLOv8n}) điều phối luồng video và Context-Aware QoS trên hạ tầng Chương~2}
+\label{fig:kien-truc-edge-ai-qos}
+\end{figure}
+
+\subsection{Thiết kế hệ thống thực nghiệm hợp nhất}
+\label{subsec:he-thong-thuc-nghiem-hop-nhat}
+
+\subsubsection*{a) Thành phần mô-đun phần mềm và mô hình YOLOv8n (ONNX 416px)}
+
+{\sloppy Toàn bộ thực nghiệm được hợp nhất thành một hệ thống truyền video Joint Photographic Experts Group (JPEG) qua UDP thời gian thực duy nhất trên Python~3.11.9 (ONNX Runtime~1.21.1, Ultralytics YOLOv8~8.4.228~\cite{jocher2023yolov8}, OpenCV~4.10.0, Flask~3.0.2, NumPy~2.4.6), vừa chạy kiểm thử định lượng 60~giây vừa phục vụ Web Dashboard trực quan (Bảng~\ref{tab:module-huong-2}).\par}
+Mô hình \texttt{yolov8n.onnx}~\cite{jocher2023yolov8} gồm 3.151.904 tham số, đạt mức tính toán 3,7~Giga phép tính dấu phẩy động/giây (GFLOPs), dung lượng 12,14~MB, suy luận khung gốc $416 \times 416$ trên CPU, lọc lớp \texttt{person} với ngưỡng tin cậy \texttt{conf = 0,28}, hysteresis 1,5~giây cho video và 2,5~giây cho webcam.
+
+\begin{table}[H]
+\centering
+\caption{Danh mục mô-đun phần mềm và thành phần hệ thống thực nghiệm hợp nhất}
+\label{tab:module-huong-2}
+\fontsize{8.5pt}{11.5pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{4.8cm}|L|}
+\hline
+\textbf{Thành phần cài đặt} & \textbf{Tệp mã nguồn / Cấu hình} & \textbf{Chức năng thực nghiệm} \\ \hline
+Bộ lập lịch hàng đợi QoS & \texttt{network\_simulator.py} & Cài đặt \texttt{EgressQoSScheduler} (\texttt{Gi0/1} = 10,0~Mbps, đệm 64~KB, bucket LLQ 25~KB, DRR 15:35, jitter RFC~3550) \\ \hline
+Pipeline JPEG/UDP thời gian thực & \texttt{realtime\_qos\_pipeline.py} & Đọc Webcam/MP4, suy luận \texttt{YOLOv8n} ONNX 416px, nén JPEG ($640\times360$ main / $240\times135$ sub), phân mảnh UDP $\leq 1.200$~B \\ \hline
+Web Dashboard \& Kiểm thử 60s & \texttt{demo\_edge\_ai\_qos\_webcam.py} & Giao diện Motion JPEG (MJPEG) kép, chuyển nóng 3 chế độ QoS, kéo tải nền 0--9~Mbps, chọn nguồn Webcam/Video \& \texttt{/api/upload\_video} \\ \hline
+Kịch bản kiểm thử tự động & \texttt{test\_video\_stream\_qos.py} & Tự động kiểm chứng chuyển pha \texttt{IDLE} $\rightarrow$ \texttt{EVENT} $\rightarrow$ \texttt{IDLE} và đối chiếu 3 chế độ QoS qua UDP Socket \\ \hline
+Cấu hình Cisco IOS mở rộng & \texttt{router\_cisco2911\_ai\_ready.cfg} & Cấu hình \texttt{class-map} / \texttt{policy-map} \texttt{CAMERA\_AI\_ADAPTIVE\_QOS} kèm vùng tin cậy cho Router Cisco~2911 \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsubsection*{b) Pipeline JPEG/UDP Socket, bộ lập lịch EgressQoSScheduler và kịch bản nghẽn 10,0 Mbps}
+
+Trong pipeline \texttt{realtime\_qos\_pipeline.py}, các khung hình JPEG thật được phân mảnh thành gói dữ liệu $\leq 1.200\text{ byte}$ gửi xen kẽ hai camera (\texttt{IoT0}, \texttt{IoT1}) qua socket \texttt{127.0.0.1} trong chu kỳ 60~ms với tốc độ 15~khung hình/giây (FPS) nhằm loại bỏ đột biến tức thời tới bộ lập lịch dùng chung \texttt{EgressQoSScheduler}.
+Cổng \texttt{Gi0/1} đặt ở mức 10,0~Mbps với bộ đệm chuẩn 64~KB, bucket LLQ 25~KB, tách riêng hàng đợi LLQ 50\% EF và CBWFQ 15\% AF41 qua thuật toán lập lịch xoay vòng bù thâm hụt (DRR) tỷ lệ 15:35, sau đó tái lắp ráp từng khung hình JPEG cho Viewer và Web Dashboard.
+
+Khác với thông số thiết kế $B_{\text{tk}} = 10{,}16\text{ Mbps}$ trên trunk ở Bảng~\ref{tab:chi-phi-dong-goi} (8,45~Mbps trên cổng Access \texttt{Gi0/1}), thực nghiệm đặt \texttt{Gi0/1} ở mức 10,0~Mbps kết hợp tải nền CBR đều đặn hướng về \texttt{PC1} (\texttt{.10.11}), mức 6,0~Mbps trong 0--44~s và 7,0~Mbps trong 45--59~s (trung bình 6,243~Mbps, chưa mô phỏng cơ chế kiểm soát tắc nghẽn TCP).
+Khác với RTT ICMP toàn tuyến lúc rỗi (26--31~ms ở Mục~2.2), thực nghiệm đo độ trễ một chiều UDP tại \texttt{Gi0/1} (không gồm độ trễ Wi-Fi và nén theo Mục~1.2.1), tỷ lệ mất gói, jitter theo RFC~3550~\cite{rfc3550} và số khung hình hoàn chỉnh hoặc lỗi trên ba chế độ:
+\begin{enumerate}
+    \item \textbf{No QoS:} Hàng đợi vào trước, ra trước (FIFO) đệm 64~KB, hai camera phát \texttt{main-stream} 24/7.
+    \item \textbf{Static QoS 30\%:} Cấu hình cố định ở Mục~2.2 với LLQ giới hạn 3,0~Mbps.
+    \item \textbf{AI-Adaptive + Context QoS:} Điều phối luồng theo ngữ cảnh kết hợp phân lớp LLQ 50\% (EF) và CBWFQ 15\% (AF41).
+\end{enumerate}
+
+\subsection{Kết quả thực nghiệm và đánh giá}
+\label{subsec:ket-qua-danh-gia-edge-ai}
+
+\subsubsection*{a) Hiệu năng nhận diện YOLOv8n trên video thực tế}
+
+Đối chiếu \texttt{YOLOv8n} (ONNX~416px) với phương pháp phát hiện chuyển động đơn thuần (\texttt{Motion-only}) trên tệp video an ninh thực tế (1.951 khung hình, 130,1~s, 15~FPS) và video giao thông (749 khung hình, 25,0~s, 30~FPS) cho kết quả ở Bảng~\ref{tab:benchmark-yolov8n} và Hình~\ref{fig:trang-thai-yolov8n}.
+Trên video an ninh, \texttt{Motion-only} bỏ sót người di chuyển chậm (136 so với 210 khung) nhưng lại báo giả ở giây 5--6 (Hình~\ref{fig:trang-thai-yolov8n} giữa).
+Trên video giao thông, \texttt{Motion-only} kích hoạt tới 95,99\% khung hình, trong khi \texttt{YOLOv8n} lọc bỏ 69,1\% báo động xe cộ (giữ 70,4\% thời lượng ở \texttt{IDLE}) với tốc độ 81,9--86,9~FPS (11,51--12,21~ms/khung, độ trễ phân vị thứ~95 (P95) $\leq 13{,}97\text{ ms}$) trên CPU.
+
+\begin{table}[H]
+\centering
+\caption{Benchmark hiệu năng YOLOv8n (ONNX 416px) so với Motion-only trên hai tệp video thực tế}
+\label{tab:benchmark-yolov8n}
+\fontsize{8.5pt}{11.5pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|L|l|c|c|c|c|c|}
+\hline
+\textbf{Dữ liệu video thực tế} & \textbf{Bộ phát hiện} & \textbf{Khung kích hoạt (\%)} & \textbf{Conf TB} & \textbf{Suy luận TB (ms)} & \textbf{Trễ P95 (ms)} & \textbf{FPS} \\ \hline
+Video an ninh (130,1s, $720\times810$) & Motion-only & 136 / 1.951 (6,97\%) & --- & 0,303 & --- & 3.300,3 \\ \hline
+Video an ninh (130,1s, $720\times810$) & YOLOv8n ONNX & 210 / 1.951 (10,76\%) & 0,550 & 11,51 & 13,02 & 86,9 \\ \hline
+Video giao thông (25,0s, 1080p) & Motion-only & 719 / 749 (95,99\%) & --- & 0,395 & --- & 2.531,6 \\ \hline
+Video giao thông (25,0s, 1080p) & YOLOv8n ONNX & 222 / 749 (29,64\%) & 0,402 & 12,21 & 13,97 & 81,9 \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/hinh_2_15_trang_thai_yolov8n.png}
+\caption{Trạng thái nhận diện \texttt{YOLOv8n}: (trái) \texttt{IDLE}; (giữa) \texttt{Motion=ON} nhưng \texttt{YOLOv8n} lọc giữ \texttt{AF41}; (phải) phát hiện người kích hoạt \texttt{Main-stream + EF}}
+\label{fig:trang-thai-yolov8n}
+\end{figure}
+
+\subsubsection*{b) Kết quả thực nghiệm hợp nhất 60 giây trên luồng JPEG/UDP dưới nghẽn 10,0 Mbps}
+
+Chạy trọn 60~giây (900 khung hình ở 15~FPS) trên đầu video an ninh qua UDP Socket \texttt{127.0.0.1} (\texttt{IoT0} kích hoạt \texttt{EVENT} tại khoảng 6--10~s và 46--59~s = 19/60~s; 41/60~s ở \texttt{IDLE}; \texttt{IoT1} giữ \texttt{sub-stream}; tải nền CBR 6,0$\rightarrow$7,0~Mbps tạo đỉnh nghẽn $11{,}6\text{ Mbps} > 10{,}0\text{ Mbps}$).
+Hình~\ref{fig:dien-bien-60s-jpeg-udp}, Hình~\ref{fig:doi-chieu-3-che-do-qos} và Bảng~\ref{tab:ket-qua-60s-udp} tổng hợp đồng thời cả chỉ số mạng lẫn chất lượng tái lắp ráp khung hình tại Viewer.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/hinh_2_16_dien_bien_60s_jpeg_udp.png}
+\caption{Diễn biến băng thông và độ trễ một chiều UDP trong 60 giây thực nghiệm JPEG/UDP bằng \texttt{YOLOv8n} (liên kết \texttt{Gi0/1} = 10~Mbps, đệm 64~KB)}
+\label{fig:dien-bien-60s-jpeg-udp}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/hinh_2_17_doi_chieu_3_che_do_qos.png}
+\caption{Đối chiếu mất gói, độ trễ một chiều UDP và tỷ lệ khung hình vỡ/lỗi giữa 3 chế độ QoS trong 60 giây qua \texttt{Gi0/1}}
+\label{fig:doi-chieu-3-che-do-qos}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Kết quả thực nghiệm hợp nhất 60 giây qua UDP Socket (\texttt{Gi0/1} = 10,0~Mbps, đệm 64~KB, nền CBR 6--7~Mbps; 13.416--50.400 gói UDP)}
+\label{tab:ket-qua-60s-udp}
+\fontsize{7.5pt}{10pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\textwidth}{|L|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{\shortstack[l]{Chế độ\\(60s, 900 frame)}} & \textbf{\shortstack{Cam phát /\\nhận (Mbps)}} & \textbf{\shortstack{Giảm\\BW (\%)}} & \textbf{\shortstack{Tổng Gi0/1\\(Mbps)}} & \textbf{\shortstack{Mất Cam\\(\%)}} & \textbf{\shortstack{Trễ TB / P95\\(ms)}} & \textbf{\shortstack{Jitter\\(ms)}} & \textbf{\shortstack{Frame OK /\\Lỗi}} & \textbf{\shortstack{Mất nền\\(\%)}} \\ \hline
+No QoS (FIFO, Main 24/7) & 8,192 / 5,637 & 0,0 & \shortstack{10,006\\(5,637+4,369)} & 31,07 & 45,28 / 52,53 & 2,84 & \shortstack{1 / 899\\(99,89\%)} & 30,01 \\ \hline
+Static QoS 30\% (Mục 2.2) & 8,192 / 3,002 & 0,0 & \shortstack{9,245\\(3,002+6,243)} & 62,72 & 4,73 / 7,28 & 1,52 & \shortstack{0 / 900\\(100\%)} & 0,00 \\ \hline
+AI-Adaptive + Context QoS & 2,055 / 2,055 & 74,91 & \shortstack{7,918\\(2,055+5,863)} & 0,00 & \shortstack{5,24 (EF: 6,02)\\/ 9,73} & 1,36 & \shortstack{900 / 0\\(0,00\%)} & 6,09 \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{No QoS:} Tổng tải bão hòa 10,006~Mbps do xả đuôi đệm 64~KB, mất 31,07\% gói camera (15.661/50.400) và độ trễ 45,28~ms làm vỡ 899/900 khung hình (chỉ 1 khung hoàn chỉnh), đồng thời rớt 30,01\% tải nền VLAN~10.
+    \item \textbf{Static QoS 30\%:} Bộ giới hạn 3,0~Mbps cắt 62,72\% gói camera (31.613/50.400), làm hỏng toàn bộ 900/900 khung hình và gây đứng hình hoàn toàn tại màn hình Viewer.
+    \item \textbf{AI-Adaptive + Context QoS:} Giảm 74,91\% băng thông và lưu trữ tại \texttt{NVR\_Server} ($8{,}192 \rightarrow 2{,}055\text{ Mbps}$), bảo toàn 0,00\% mất gói (13.416/13.416 gói; luồng EF 0,00\%) và hoàn vẹn 900/900 khung hình (0 lỗi). Độ trễ một chiều trung bình đạt 5,24~ms (luồng EF: 6,02~ms, P95: 9,73~ms, thấp hơn $8{,}6\times$ so với No QoS), jitter 1,36~ms, còn tải nền chỉ mất 6,09\% trung bình (giảm $4{,}9\times$ so với No QoS). Kiểm thử tự động \texttt{test\_video\_stream\_qos.py} xác nhận chuyển pha mượt \texttt{IDLE} $\rightarrow$ \texttt{EVENT} $\rightarrow$ \texttt{IDLE} (255/255 khung hoàn chỉnh, 0,00\% mất gói), cùng Web Dashboard hỗ trợ chọn video, chuyển Webcam thật và tải lên qua giao diện \texttt{/api/upload\_video}.
+\end{itemize}
+
+\subsection{Đánh giá tổng hợp, hạn chế và hướng phát triển}
+\label{subsec:danh-gia-tong-hop-huong-2}
+
+Bảng~\ref{tab:tong-hop-muc-tieu-huong-2} đối chiếu mức độ hoàn thiện của các chỉ tiêu hiệu năng và QoS giữa mô hình cơ sở (Mục~2.2) và mô-đun Hướng~2 (\texttt{YOLOv8n} \& JPEG/UDP 60~s).
+Các kết quả chứng minh phương án đề xuất giải quyết triệt để điểm nghẽn băng thông và bảo toàn chất lượng hình ảnh trong điều kiện tải nền cạnh tranh cao.
+
+\begin{table}[H]
+\centering
+\caption{Tổng hợp mức độ hoàn thiện mục tiêu hiệu năng và QoS sau khi tích hợp Hướng 2}
+\label{tab:tong-hop-muc-tieu-huong-2}
+\fontsize{8.5pt}{11.5pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{5.2cm}|L|}
+\hline
+\textbf{Hạng mục} & \textbf{Mục 2.2 (Packet Tracer -- Bảng 2.4, 2.11--2.12)} & \textbf{Mục 2.4 (Mô-đun Hướng 2 -- YOLOv8n \& JPEG/UDP 60s)} \\ \hline
+Luồng video \& NVR & \texttt{NVR\_Server} (\texttt{.10.20}) nhận 200 gói UDP (0,54~Mbps) & JPEG/UDP thật từ webcam/video; \texttt{YOLOv8n} điều phối tại \texttt{NVR\_Server} \\ \hline
+Băng thông ưu tiên & Đạt trên liên kết 100~Mbps (LLQ 30\% = 30~Mbps $\geq 15$~Mbps) & Thử nghẽn \texttt{Gi0/1} tại 10,0~Mbps: LLQ 50\% (5,0~Mbps EF) + CBWFQ 15\% (1,5~Mbps AF41) \\ \hline
+QoS khi bão hòa 10M & Chưa đánh giá (phát tải thử 0,54--1,24~Mbps) & Tải CBR 6--7~Mbps từ \texttt{PC1} (tổng 10,6--14,4~Mbps > 10~Mbps ra): No QoS vỡ 899/900, Static đứng 900/900 \\ \hline
+Mất gói \& vỡ khung & Chưa đo bão hòa (0\% với 100 ping rỗi) & 0,00\% mất gói (13.416/13.416), 900/900 khung hoàn chỉnh; nền mất 6,09\% TB \\ \hline
+Độ trễ & RTT 2 chiều ICMP lúc rỗi (26--31~ms) & Trễ 1 chiều UDP tại \texttt{Gi0/1}: 5,24~ms (EF: 6,02~ms, giảm $8{,}6\times$ so với No QoS 45,28~ms) \\ \hline
+Lọc nhiễu \& tiết kiệm & Chưa có & \texttt{YOLOv8n} (12,14~MB, 11,5--12,2~ms, 82--87~FPS) lọc 69,1\% báo giả; giảm 74,91\% BW/NVR \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Giới hạn hiện tại:} Bộ lập lịch chạy qua giao diện \texttt{127.0.0.1} với tải nền CBR (chưa mô phỏng cơ chế kiểm soát tắc nghẽn của TCP), chưa đo trực tiếp trên phần cứng Cisco~2911 vật lý và camera \texttt{H.264/H.265} qua Wi-Fi thật; các đoạn \texttt{IDLE} lưu tại \texttt{NVR\_Server} chỉ giữ ở mức \texttt{sub-stream}.
+    \item \textbf{Hướng phát triển:} Triển khai \texttt{YOLOv8n} trên \texttt{NVR\_Server} thực tế (Raspberry Pi hoặc Mini-PC) điều khiển camera qua ONVIF Profile~T kèm gán DSCP phần cứng; kết hợp ghi \texttt{main-stream} lên thẻ nhớ Secure Digital (SD) tại camera theo cơ chế tự động đồng bộ lại bản ghi (ANR) và bộ đệm tiền sự kiện 2--5~giây, đồng thời đo song song RTT ICMP và độ trễ RTSP/RTP trên hạ tầng vật lý.
+\end{itemize}
